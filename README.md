@@ -9,9 +9,9 @@ buttons, forms, tabs and `$variables` work for everyone because all state is Fig
 
 ## Watch it
 
-[![OpenUI for Figma: watch the 52-second film](docs/film-cover.jpg)](docs/openui-figma-promo.mp4)
+![The film as a silent preview, at 1.5x speed](docs/preview.gif)
 
-A 52-second film of the widget: [docs/openui-figma-promo.mp4](docs/openui-figma-promo.mp4).
+This preview is silent and sped up. The full 52-second film with voice-over is [docs/openui-figma-promo.mp4](docs/openui-figma-promo.mp4): open it and choose "View raw" to play or download it.
 
 ## Screenshots
 
