@@ -1,0 +1,57 @@
+root = Stack([card])
+$reveal = {show: false}
+$aSum = 0
+$aCount = 0
+$aMin = 0
+$aMax = 0
+$bSum = 0
+$bCount = 0
+$bMin = 0
+$bMax = 0
+$cSum = 0
+$cCount = 0
+$cMin = 0
+$cMax = 0
+card = Card([header, tickets, controls, outcome])
+header = CardHeader("Planning poker", "Everyone clicks one estimate per ticket. Numbers stay hidden until someone reveals.")
+tickets = Stack([aTicket, bTicket, cTicket], "column", "m")
+aTicket = Card([aTitle, aCards, aResult], "sunk", "column", "s")
+aTitle = InlineHeader("PAY-212 · Retry failed payouts", "Ops can retry a payout from the dashboard.")
+aCards = Buttons([a1, a2, a3, a5, a8])
+a1 = Button("1", Action([@Set($aMin, ($aCount == 0 || 1 < $aMin) ? 1 : $aMin), @Set($aMax, 1 > $aMax ? 1 : $aMax), @Set($aSum, $aSum + 1), @Set($aCount, $aCount + 1)]), "secondary", "normal", "small")
+a2 = Button("2", Action([@Set($aMin, ($aCount == 0 || 2 < $aMin) ? 2 : $aMin), @Set($aMax, 2 > $aMax ? 2 : $aMax), @Set($aSum, $aSum + 2), @Set($aCount, $aCount + 1)]), "secondary", "normal", "small")
+a3 = Button("3", Action([@Set($aMin, ($aCount == 0 || 3 < $aMin) ? 3 : $aMin), @Set($aMax, 3 > $aMax ? 3 : $aMax), @Set($aSum, $aSum + 3), @Set($aCount, $aCount + 1)]), "secondary", "normal", "small")
+a5 = Button("5", Action([@Set($aMin, ($aCount == 0 || 5 < $aMin) ? 5 : $aMin), @Set($aMax, 5 > $aMax ? 5 : $aMax), @Set($aSum, $aSum + 5), @Set($aCount, $aCount + 1)]), "secondary", "normal", "small")
+a8 = Button("8", Action([@Set($aMin, ($aCount == 0 || 8 < $aMin) ? 8 : $aMin), @Set($aMax, 8 > $aMax ? 8 : $aMax), @Set($aSum, $aSum + 8), @Set($aCount, $aCount + 1)]), "secondary", "normal", "small")
+aResult = TextContent($aCount == 0 ? "No estimates yet." : ($reveal.show ? "**" + aAvg + " points** on average · spread " + $aMin + " to " + $aMax + " · " + $aCount + " estimates" : $aCount + " estimates in · hidden until reveal"), "small")
+aAvg = $aCount == 0 ? 0 : @Round($aSum / $aCount, 1)
+bTicket = Card([bTitle, bCards, bResult], "sunk", "column", "s")
+bTitle = InlineHeader("PAY-230 · Export invoices as CSV", "Finance can download a month of invoices.")
+bCards = Buttons([b1, b2, b3, b5, b8])
+b1 = Button("1", Action([@Set($bMin, ($bCount == 0 || 1 < $bMin) ? 1 : $bMin), @Set($bMax, 1 > $bMax ? 1 : $bMax), @Set($bSum, $bSum + 1), @Set($bCount, $bCount + 1)]), "secondary", "normal", "small")
+b2 = Button("2", Action([@Set($bMin, ($bCount == 0 || 2 < $bMin) ? 2 : $bMin), @Set($bMax, 2 > $bMax ? 2 : $bMax), @Set($bSum, $bSum + 2), @Set($bCount, $bCount + 1)]), "secondary", "normal", "small")
+b3 = Button("3", Action([@Set($bMin, ($bCount == 0 || 3 < $bMin) ? 3 : $bMin), @Set($bMax, 3 > $bMax ? 3 : $bMax), @Set($bSum, $bSum + 3), @Set($bCount, $bCount + 1)]), "secondary", "normal", "small")
+b5 = Button("5", Action([@Set($bMin, ($bCount == 0 || 5 < $bMin) ? 5 : $bMin), @Set($bMax, 5 > $bMax ? 5 : $bMax), @Set($bSum, $bSum + 5), @Set($bCount, $bCount + 1)]), "secondary", "normal", "small")
+b8 = Button("8", Action([@Set($bMin, ($bCount == 0 || 8 < $bMin) ? 8 : $bMin), @Set($bMax, 8 > $bMax ? 8 : $bMax), @Set($bSum, $bSum + 8), @Set($bCount, $bCount + 1)]), "secondary", "normal", "small")
+bResult = TextContent($bCount == 0 ? "No estimates yet." : ($reveal.show ? "**" + bAvg + " points** on average · spread " + $bMin + " to " + $bMax + " · " + $bCount + " estimates" : $bCount + " estimates in · hidden until reveal"), "small")
+bAvg = $bCount == 0 ? 0 : @Round($bSum / $bCount, 1)
+cTicket = Card([cTitle, cCards, cResult], "sunk", "column", "s")
+cTitle = InlineHeader("WEB-87 · Dark mode for settings", "Settings follow the system theme.")
+cCards = Buttons([c1, c2, c3, c5, c8])
+c1 = Button("1", Action([@Set($cMin, ($cCount == 0 || 1 < $cMin) ? 1 : $cMin), @Set($cMax, 1 > $cMax ? 1 : $cMax), @Set($cSum, $cSum + 1), @Set($cCount, $cCount + 1)]), "secondary", "normal", "small")
+c2 = Button("2", Action([@Set($cMin, ($cCount == 0 || 2 < $cMin) ? 2 : $cMin), @Set($cMax, 2 > $cMax ? 2 : $cMax), @Set($cSum, $cSum + 2), @Set($cCount, $cCount + 1)]), "secondary", "normal", "small")
+c3 = Button("3", Action([@Set($cMin, ($cCount == 0 || 3 < $cMin) ? 3 : $cMin), @Set($cMax, 3 > $cMax ? 3 : $cMax), @Set($cSum, $cSum + 3), @Set($cCount, $cCount + 1)]), "secondary", "normal", "small")
+c5 = Button("5", Action([@Set($cMin, ($cCount == 0 || 5 < $cMin) ? 5 : $cMin), @Set($cMax, 5 > $cMax ? 5 : $cMax), @Set($cSum, $cSum + 5), @Set($cCount, $cCount + 1)]), "secondary", "normal", "small")
+c8 = Button("8", Action([@Set($cMin, ($cCount == 0 || 8 < $cMin) ? 8 : $cMin), @Set($cMax, 8 > $cMax ? 8 : $cMax), @Set($cSum, $cSum + 8), @Set($cCount, $cCount + 1)]), "secondary", "normal", "small")
+cResult = TextContent($cCount == 0 ? "No estimates yet." : ($reveal.show ? "**" + cAvg + " points** on average · spread " + $cMin + " to " + $cMax + " · " + $cCount + " estimates" : $cCount + " estimates in · hidden until reveal"), "small")
+cAvg = $cCount == 0 ? 0 : @Round($cSum / $cCount, 1)
+controls = Stack([revealSwitch, round], "column", "s")
+revealSwitch = SwitchGroup("reveal", [SwitchItem("Reveal estimates", "Show averages and spread to everyone", "show")], "clear", $reveal)
+round = Buttons([newRound, sendPlan])
+newRound = Button("New round", @Reset($aSum, $aCount, $aMin, $aMax, $bSum, $bCount, $bMin, $bMax, $cSum, $cCount, $cMin, $cMax, $reveal), "secondary")
+sendPlan = Button("Send plan", @ToAssistant("Plan the sprint from these points", {tickets: ["PAY-212", "PAY-230", "WEB-87"], averages: averages, revealed: $reveal.show}))
+outcome = $reveal.show ? revealed : hidden
+hidden = TextCallout("neutral", "Estimates are hidden", ($aCount + $bCount + $cCount) + " estimates in so far. Flip the switch when everyone has voted.")
+revealed = TextCallout("success", "Sprint load: " + @Sum(averages) + " points", "Average of averages " + @Round(@Avg(averages), 1) + " · widest spread " + @Max(spreads) + " points.")
+averages = [aAvg, bAvg, cAvg]
+spreads = [$aMax - $aMin, $bMax - $bMin, $cMax - $cMin]

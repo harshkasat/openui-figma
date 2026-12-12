@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+
+# OS / editor files
+.DS_Store
+
+# logs
+*.log
+npm-debug.log*

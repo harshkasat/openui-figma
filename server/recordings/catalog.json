@@ -1,0 +1,97 @@
+{
+  "recordings": [
+    {
+      "id": "decision-matrix",
+      "file": "decision-matrix.openui",
+      "label": "Decision matrix",
+      "prompt": "Help us pick a vendor with a decision matrix",
+      "keywords": ["decision", "matrix", "vendor"],
+      "followUps": [
+        {
+          "id": "fourth-vendor",
+          "file": "decision-matrix.fourth-vendor.openui",
+          "label": "Add a fourth vendor",
+          "prompt": "Add a fourth vendor",
+          "keywords": ["fourth vendor", "another vendor", "add a vendor", "lumen"]
+        },
+        {
+          "id": "radar",
+          "file": "decision-matrix.radar.openui",
+          "label": "Compare profiles",
+          "prompt": "Add a radar chart of the raw scores",
+          "keywords": ["radar", "profile", "raw scores"]
+        }
+      ]
+    },
+    {
+      "id": "retro",
+      "file": "retro.openui",
+      "label": "Sprint retro",
+      "prompt": "Run our sprint retro",
+      "keywords": ["retro", "retrospective"],
+      "followUps": [
+        {
+          "id": "anonymous",
+          "file": "retro.anonymous.openui",
+          "label": "Make it anonymous",
+          "prompt": "Make it anonymous",
+          "keywords": ["anonymous", "hide names", "hide the names"]
+        },
+        {
+          "id": "add-note",
+          "file": "retro.add-note.openui",
+          "label": "Add a note",
+          "prompt": "Add a retro note",
+          "keywords": ["add a retro note", "add a note", "add note", "new note"]
+        }
+      ]
+    },
+    {
+      "id": "planning-poker",
+      "file": "planning-poker.openui",
+      "label": "Planning poker",
+      "prompt": "Start a planning poker round",
+      "keywords": ["poker", "estimate", "story points"],
+      "followUps": [
+        {
+          "id": "chart",
+          "file": "planning-poker.chart.openui",
+          "label": "Chart the results",
+          "prompt": "Add a chart of the results",
+          "keywords": ["chart", "graph"]
+        },
+        {
+          "id": "add-ticket",
+          "file": "planning-poker.add-ticket.openui",
+          "label": "Add a ticket",
+          "prompt": "Add a ticket for the search rate limit",
+          "keywords": ["add a ticket", "another ticket", "fourth ticket"]
+        }
+      ]
+    },
+    {
+      "id": "poll",
+      "file": "poll.openui",
+      "label": "Poll",
+      "prompt": "Show me a poll",
+      "keywords": ["poll", "vote"],
+      "followUps": []
+    },
+    {
+      "id": "stats",
+      "file": "stats.openui",
+      "label": "Stats",
+      "prompt": "Show me a stats card",
+      "keywords": ["stat", "chart", "signup"],
+      "followUps": []
+    },
+    {
+      "id": "form",
+      "file": "form.openui",
+      "label": "Form",
+      "prompt": "Show me a form",
+      "keywords": ["form", "beta", "invite"],
+      "followUps": []
+    }
+  ]
+}

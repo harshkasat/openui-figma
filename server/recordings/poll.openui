@@ -1,0 +1,15 @@
+root = Stack([card])
+$tabs = 0
+$spaces = 0
+card = Card([header, tabsRow, spacesRow, chart, footer])
+header = CardHeader("Team poll", "Tabs or spaces? Click a button to add your dot.")
+tabsRow = Stack([tabsLabel, tabsVote], "row", "m", "center")
+tabsLabel = TextContent("Tabs: " + $tabs)
+tabsVote = Button("+1 Tabs", @Set($tabs, $tabs + 1))
+spacesRow = Stack([spacesLabel, spacesVote], "row", "m", "center")
+spacesLabel = TextContent("Spaces: " + $spaces)
+spacesVote = Button("+1 Spaces", @Set($spaces, $spaces + 1))
+chart = BarChart(["Tabs", "Spaces"], [Series("Votes", [$tabs, $spaces])])
+footer = Buttons([resetVotes, closeVote])
+resetVotes = Button("Reset", @Reset($tabs, $spaces), "secondary")
+closeVote = Button("Send result", @ToAssistant("Voting finished", {tabs: $tabs, spaces: $spaces}))

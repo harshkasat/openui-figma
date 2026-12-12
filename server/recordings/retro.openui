@@ -1,0 +1,36 @@
+root = Stack([card])
+$n1 = 4
+$n2 = 2
+$n3 = 1
+$n4 = 5
+$n5 = 3
+$n6 = 0
+$n7 = 2
+$n8 = 1
+$draft = ""
+card = Card([header, summary, board, topHeader, topChart, noteForm, actions])
+header = CardHeader("Sprint 42 retro", "Vote on what matters most. Everyone on this board sees the same counts.")
+notes = [{kind: "well", text: "Importer shipped a day early", by: "Maya", votes: $n1}, {kind: "well", text: "Pairing on the billing bug", by: "Jon", votes: $n2}, {kind: "well", text: "Demo went smoothly", by: "Priya", votes: $n3}, {kind: "bad", text: "Flaky end-to-end tests", by: "Jon", votes: $n4}, {kind: "bad", text: "Scope changed mid-sprint", by: "Maya", votes: $n5}, {kind: "bad", text: "Standups ran long", by: "Sam", votes: $n6}, {kind: "action", text: "Quarantine flaky tests", by: "Priya", votes: $n7}, {kind: "action", text: "Freeze scope after day 2", by: "Sam", votes: $n8}]
+ranked = @Sort(notes, "votes", "desc")
+leader = @First(ranked)
+top = [ranked[0], ranked[1], ranked[2]]
+well = @Filter(notes, "kind", "==", "well")
+bad = @Filter(notes, "kind", "==", "bad")
+todo = @Filter(notes, "kind", "==", "action")
+summary = TextContent("**" + @Sum(notes.votes) + " votes** on " + @Count(notes) + " notes. Leading: " + leader.text + ".", "small")
+board = Tabs([wellTab, badTab, actionTab])
+wellTab = TabItem("well", "Went well", [wellTable])
+badTab = TabItem("bad", "Didn't go well", [badTable])
+actionTab = TabItem("actions", "Actions", [actionTable])
+wellTable = Table([Col("Note", @Each(well, "n", n.text + " · " + n.by)), Col("Votes", [Button("Vote · " + $n1, @Set($n1, $n1 + 1), "secondary", "normal", "small"), Button("Vote · " + $n2, @Set($n2, $n2 + 1), "secondary", "normal", "small"), Button("Vote · " + $n3, @Set($n3, $n3 + 1), "secondary", "normal", "small")], "action")])
+badTable = Table([Col("Note", @Each(bad, "n", n.text + " · " + n.by)), Col("Votes", [Button("Vote · " + $n4, @Set($n4, $n4 + 1), "secondary", "normal", "small"), Button("Vote · " + $n5, @Set($n5, $n5 + 1), "secondary", "normal", "small"), Button("Vote · " + $n6, @Set($n6, $n6 + 1), "secondary", "normal", "small")], "action")])
+actionTable = Table([Col("Action", @Each(todo, "n", n.text + " · " + n.by)), Col("Votes", [Button("Vote · " + $n7, @Set($n7, $n7 + 1), "secondary", "normal", "small"), Button("Vote · " + $n8, @Set($n8, $n8 + 1), "secondary", "normal", "small")], "action")])
+topHeader = InlineHeader("Top voted", "The three notes with the most votes, across all tabs.")
+topChart = HorizontalBarChart(top.text, [Series("Votes", top.votes)])
+noteForm = Form("note", noteButtons, [noteField])
+noteField = FormControl("Add a note", Input("note", "What should we remember?", "text", {required: true}, $draft), "Lists cannot grow without the assistant, so this sends your note to it.")
+noteButtons = Buttons([addNote])
+addNote = Button("Add note", @ToAssistant("Add a retro note", {note: $draft}))
+actions = Buttons([wrapUp, resetVotes])
+wrapUp = Button("Wrap up retro", @ToAssistant("Summarise this sprint", {top: top.text, votes: top.votes}), "secondary")
+resetVotes = Button("Clear votes", @Reset($n1, $n2, $n3, $n4, $n5, $n6, $n7, $n8), "tertiary")

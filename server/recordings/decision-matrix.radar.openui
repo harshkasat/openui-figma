@@ -1,0 +1,3 @@
+views = Tabs([chartTab, radarTab, rawTab])
+radarTab = TabItem("radar", "Profile", [radar])
+radar = RadarChart(["Price", "Support", "Speed"], @Each(ratings, "r", Series(r.name, [r.price, r.support, r.speed])))

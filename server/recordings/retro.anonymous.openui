@@ -1,0 +1,4 @@
+header = CardHeader("Sprint 42 retro", "Anonymous: names are hidden. Vote on what matters most.")
+wellTable = Table([Col("Note", well.text), Col("Votes", [Button("Vote · " + $n1, @Set($n1, $n1 + 1), "secondary", "normal", "small"), Button("Vote · " + $n2, @Set($n2, $n2 + 1), "secondary", "normal", "small"), Button("Vote · " + $n3, @Set($n3, $n3 + 1), "secondary", "normal", "small")], "action")])
+badTable = Table([Col("Note", bad.text), Col("Votes", [Button("Vote · " + $n4, @Set($n4, $n4 + 1), "secondary", "normal", "small"), Button("Vote · " + $n5, @Set($n5, $n5 + 1), "secondary", "normal", "small"), Button("Vote · " + $n6, @Set($n6, $n6 + 1), "secondary", "normal", "small")], "action")])
+actionTable = Table([Col("Action", todo.text), Col("Votes", [Button("Vote · " + $n7, @Set($n7, $n7 + 1), "secondary", "normal", "small"), Button("Vote · " + $n8, @Set($n8, $n8 + 1), "secondary", "normal", "small")], "action")])

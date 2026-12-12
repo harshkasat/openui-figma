@@ -1,0 +1,25 @@
+root = Stack([card])
+$wPrice = [5]
+$wSupport = [5]
+$wSpeed = [5]
+card = Card([header, weights, verdict, ranking, views, actions])
+header = CardHeader("Vendor decision matrix", "Click a track to set how much each criterion matters. Scores, ranking and chart follow.")
+weights = Stack([priceWeight, supportWeight, speedWeight], "column", "s")
+priceWeight = Slider("priceWeight", "discrete", 0, 10, 1, [5], "How much price matters", null, $wPrice)
+supportWeight = Slider("supportWeight", "discrete", 0, 10, 1, [5], "How much support matters", null, $wSupport)
+speedWeight = Slider("speedWeight", "discrete", 0, 10, 1, [5], "How much speed matters", null, $wSpeed)
+ratings = [{name: "Northwind", price: 9, support: 5, speed: 6}, {name: "Acme Cloud", price: 6, support: 9, speed: 7}, {name: "Zephyr", price: 4, support: 7, speed: 10}]
+total = $wPrice[0] + $wSupport[0] + $wSpeed[0]
+scored = @Each(ratings, "r", {name: r.name, score: total == 0 ? 0 : @Round((r.price * $wPrice[0] + r.support * $wSupport[0] + r.speed * $wSpeed[0]) / total, 1)})
+ranked = @Sort(scored, "score", "desc")
+winner = @First(ranked)
+verdict = Callout("success", "Leading: " + winner.name, winner.name + " scores **" + winner.score + " / 10** with these weights.")
+ranking = EntityList(@Each(ranked, "v", {left: v.name, right: "" + v.score, rightVariant: "number"}), "default", {left: "Vendor", right: "Weighted score"})
+views = Tabs([chartTab, rawTab])
+chartTab = TabItem("chart", "Chart", [chart])
+rawTab = TabItem("raw", "Raw scores", [raw])
+chart = HorizontalBarChart(ranked.name, [Series("Weighted score", ranked.score)])
+raw = Table([Col("Vendor", ratings.name), Col("Price", ratings.price, "number"), Col("Support", ratings.support, "number"), Col("Speed", ratings.speed, "number")])
+actions = Buttons([choose, even])
+choose = Button("Go with " + winner.name, @ToAssistant("We are going with " + winner.name, {winner: winner.name, score: winner.score, weights: {price: $wPrice[0], support: $wSupport[0], speed: $wSpeed[0]}}))
+even = Button("Reset weights", @Reset($wPrice, $wSupport, $wSpeed), "secondary")

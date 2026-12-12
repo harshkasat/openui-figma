@@ -1,0 +1,2 @@
+ratings = [{name: "Northwind", price: 9, support: 5, speed: 6}, {name: "Acme Cloud", price: 6, support: 9, speed: 7}, {name: "Zephyr", price: 4, support: 7, speed: 10}, {name: "Lumen", price: 8, support: 8, speed: 5}]
+header = CardHeader("Vendor decision matrix", "Four vendors now. Click a track to set how much each criterion matters.")

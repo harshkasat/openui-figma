@@ -1,0 +1,20 @@
+$dSum = 0
+$dCount = 0
+$dMin = 0
+$dMax = 0
+tickets = Stack([aTicket, bTicket, cTicket, dTicket], "column", "m")
+dTicket = Card([dTitle, dCards, dResult], "sunk", "column", "s")
+dTitle = InlineHeader("API-140 · Rate limit the search endpoint", "Search returns 429 after 60 requests a minute.")
+dCards = Buttons([d1, d2, d3, d5, d8])
+d1 = Button("1", Action([@Set($dMin, ($dCount == 0 || 1 < $dMin) ? 1 : $dMin), @Set($dMax, 1 > $dMax ? 1 : $dMax), @Set($dSum, $dSum + 1), @Set($dCount, $dCount + 1)]), "secondary", "normal", "small")
+d2 = Button("2", Action([@Set($dMin, ($dCount == 0 || 2 < $dMin) ? 2 : $dMin), @Set($dMax, 2 > $dMax ? 2 : $dMax), @Set($dSum, $dSum + 2), @Set($dCount, $dCount + 1)]), "secondary", "normal", "small")
+d3 = Button("3", Action([@Set($dMin, ($dCount == 0 || 3 < $dMin) ? 3 : $dMin), @Set($dMax, 3 > $dMax ? 3 : $dMax), @Set($dSum, $dSum + 3), @Set($dCount, $dCount + 1)]), "secondary", "normal", "small")
+d5 = Button("5", Action([@Set($dMin, ($dCount == 0 || 5 < $dMin) ? 5 : $dMin), @Set($dMax, 5 > $dMax ? 5 : $dMax), @Set($dSum, $dSum + 5), @Set($dCount, $dCount + 1)]), "secondary", "normal", "small")
+d8 = Button("8", Action([@Set($dMin, ($dCount == 0 || 8 < $dMin) ? 8 : $dMin), @Set($dMax, 8 > $dMax ? 8 : $dMax), @Set($dSum, $dSum + 8), @Set($dCount, $dCount + 1)]), "secondary", "normal", "small")
+dResult = TextContent($dCount == 0 ? "No estimates yet." : ($reveal.show ? "**" + dAvg + " points** on average · spread " + $dMin + " to " + $dMax + " · " + $dCount + " estimates" : $dCount + " estimates in · hidden until reveal"), "small")
+dAvg = $dCount == 0 ? 0 : @Round($dSum / $dCount, 1)
+newRound = Button("New round", @Reset($aSum, $aCount, $aMin, $aMax, $bSum, $bCount, $bMin, $bMax, $cSum, $cCount, $cMin, $cMax, $dSum, $dCount, $dMin, $dMax, $reveal), "secondary")
+sendPlan = Button("Send plan", @ToAssistant("Plan the sprint from these points", {tickets: ["PAY-212", "PAY-230", "WEB-87", "API-140"], averages: averages, revealed: $reveal.show}))
+hidden = TextCallout("neutral", "Estimates are hidden", ($aCount + $bCount + $cCount + $dCount) + " estimates in so far. Flip the switch when everyone has voted.")
+averages = [aAvg, bAvg, cAvg, dAvg]
+spreads = [$aMax - $aMin, $bMax - $bMin, $cMax - $cMin, $dMax - $dMin]

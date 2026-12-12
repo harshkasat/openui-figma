@@ -1,0 +1,3 @@
+card = Card([header, tickets, controls, outcome, chart])
+chart = $reveal.show ? results : null
+results = BarChart(["PAY-212", "PAY-230", "WEB-87"], [Series("Average", averages), Series("Highest", [$aMax, $bMax, $cMax])], "grouped", "Ticket", "Points")
