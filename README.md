@@ -9,9 +9,10 @@ buttons, forms, tabs and `$variables` work for everyone because all state is Fig
 
 ## Watch it
 
-![The film as a silent preview, at 1.5x speed](docs/preview.gif)
 
-This preview is silent and sped up. The full 52-second film with voice-over is [docs/openui-figma-promo.mp4](docs/openui-figma-promo.mp4): open it and choose "View raw" to play or download it.
+
+https://github.com/user-attachments/assets/b27383b8-92fc-4961-9cb2-e02dc550213b
+
 
 ## Screenshots
 
