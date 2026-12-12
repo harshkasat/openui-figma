@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 import { defineComponent } from "../core/ComponentRegistry";
-import { theme } from "./theme";
+import { space, theme } from "./theme";
 
 const { AutoLayout, Text } = figma.widget;
 
@@ -22,7 +22,7 @@ export const FollowUpBlock = defineComponent({
         return (
           <AutoLayout
             key={index}
-            padding={{ horizontal: 12, vertical: 8 }}
+            padding={{ horizontal: 12, vertical: space(8) }}
             cornerRadius={theme.radius}
             stroke={theme.border}
             fill={theme.surface}
@@ -31,7 +31,7 @@ export const FollowUpBlock = defineComponent({
             // No action: the label itself is sent to the assistant.
             onClick={() => ui.triggerAction(text)}
           >
-            <Text fontSize={13} fill={theme.accent} width="fill-parent">
+            <Text fontSize={13} fontWeight={500} fill={theme.accentText} width="fill-parent">
               {text}
             </Text>
           </AutoLayout>

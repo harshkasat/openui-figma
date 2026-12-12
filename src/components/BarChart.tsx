@@ -6,7 +6,6 @@ const { AutoLayout, SVG, Text } = figma.widget;
 
 const WIDTH = 320;
 const BAR_GAP = 12;
-const COLORS = [theme.accent, "#E5884F", "#3FA796", "#C2569B"];
 
 export const Series = defineComponent({
   name: "Series",
@@ -24,7 +23,7 @@ function barsSvg(groups: number[][], height: number): string {
     return values.map((value, index) => {
       const bar = Math.max((Math.max(value, 0) / max) * height, 2);
       const x = group * slot + BAR_GAP / 2 + index * width;
-      return `<rect x="${x}" y="${height - bar}" width="${Math.max(width - 2, 1)}" height="${bar}" rx="3" fill="${COLORS[index % COLORS.length]}"/>`;
+      return `<rect x="${x}" y="${height - bar}" width="${Math.max(width - 2, 1)}" height="${bar}" rx="3" fill="${theme.chartPalette[index % theme.chartPalette.length]}"/>`;
     });
   });
   return `<svg width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" xmlns="http://www.w3.org/2000/svg">${bars.join("")}</svg>`;

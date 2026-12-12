@@ -63,7 +63,7 @@ export const Chips = defineComponent({
                 key={index}
                 spacing={4}
                 padding={{ horizontal: 10, vertical: 5 }}
-                cornerRadius={14}
+                cornerRadius={Math.min(theme.pill, 14)}
                 verticalAlignItems="center"
                 fill={on ? theme.accent : theme.surface}
                 stroke={on ? theme.accent : theme.border}
@@ -71,7 +71,7 @@ export const Chips = defineComponent({
                 onClick={disabled ? undefined : () => selection.toggle(value)}
               >
                 {renderNode(item.value("icon"))}
-                <Text fontSize={12} fontWeight={500} fill={on ? "#FFFFFF" : theme.text}>
+                <Text fontSize={12} fontWeight={500} fill={on ? theme.onAccent : theme.text}>
                   {item.text("label") || value}
                 </Text>
               </AutoLayout>
@@ -131,9 +131,9 @@ export const OptionCards = defineComponent({
                   direction="vertical"
                   spacing={6}
                   padding={12}
-                  cornerRadius={12}
+                  cornerRadius={theme.radiusLarge}
                   width="fill-parent"
-                  fill={on ? theme.subtle : theme.surface}
+                  fill={on ? theme.accentSoft : theme.surface}
                   stroke={on ? theme.accent : theme.border}
                   strokeWidth={on ? 2 : 1}
                   opacity={disabled ? 0.5 : 1}

@@ -3,22 +3,22 @@ import { theme } from "./theme";
 
 const { AutoLayout, Ellipse, SVG, Text } = figma.widget;
 
-const CHECK_MARK =
+const checkMark = (color: string) =>
   '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-  '<path d="M2 6.5L4.8 9L10 3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>';
+  `<path d="M2.5 6.5L5 9L9.5 3.5" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 export function CheckMark({ checked }: { checked: boolean }) {
   return (
     <AutoLayout
       width={18}
       height={18}
-      cornerRadius={4}
+      cornerRadius={Math.min(theme.radiusSmall, 5)}
       horizontalAlignItems="center"
       verticalAlignItems="center"
       fill={checked ? theme.accent : theme.surface}
-      stroke={checked ? theme.accent : theme.border}
+      stroke={checked ? theme.accent : theme.borderStrong}
     >
-      {checked ? <SVG src={CHECK_MARK} /> : null}
+      {checked ? <SVG src={checkMark(theme.onAccent)} /> : null}
     </AutoLayout>
   );
 }
@@ -32,9 +32,9 @@ export function RadioMark({ checked }: { checked: boolean }) {
       horizontalAlignItems="center"
       verticalAlignItems="center"
       fill={theme.surface}
-      stroke={checked ? theme.accent : theme.border}
+      stroke={checked ? theme.accent : theme.borderStrong}
     >
-      {checked ? <Ellipse width={10} height={10} fill={theme.accent} /> : null}
+      {checked ? <Ellipse width={8} height={8} fill={theme.accent} /> : null}
     </AutoLayout>
   );
 }
@@ -48,7 +48,7 @@ export function SwitchMark({ checked }: { checked: boolean }) {
       cornerRadius={10}
       horizontalAlignItems={checked ? "end" : "start"}
       verticalAlignItems="center"
-      fill={checked ? theme.accent : theme.border}
+      fill={checked ? theme.accent : theme.borderStrong}
     >
       <Ellipse width={16} height={16} fill="#FFFFFF" />
     </AutoLayout>
@@ -64,14 +64,14 @@ export function OptionRow(props: {
   onClick: () => void;
 }) {
   return (
-    <AutoLayout spacing={8} verticalAlignItems="start" width="fill-parent" onClick={props.onClick}>
+    <AutoLayout spacing={10} verticalAlignItems="start" width="fill-parent" onClick={props.onClick}>
       {props.mark}
       <AutoLayout direction="vertical" spacing={2} width="fill-parent">
-        <Text fontSize={14} fill={theme.text} width="fill-parent">
+        <Text fontSize={13} lineHeight={18} fill={theme.text} width="fill-parent">
           {String(props.label ?? "")}
         </Text>
         {props.description ? (
-          <Text fontSize={12} fill={theme.muted} width="fill-parent">
+          <Text fontSize={12} lineHeight={16} fill={theme.muted} width="fill-parent">
             {String(props.description)}
           </Text>
         ) : null}
@@ -80,10 +80,16 @@ export function OptionRow(props: {
   );
 }
 
-/** The framed look shared by text inputs. */
-export const inputFrame = {
-  fill: theme.surface,
-  stroke: theme.border,
-  cornerRadius: theme.radius,
-  padding: { horizontal: 10, vertical: 8 },
-} as const;
+/**
+ * The framed look shared by text inputs and the closed Select. `error` is a failed validation;
+ * `active` is an open control (widgets get no focus events, so this is the nearest to a focus ring).
+ */
+export function inputFrame(state?: "error" | "active") {
+  return {
+    fill: theme.surface,
+    stroke: state === "error" ? theme.danger : state === "active" ? theme.accent : theme.borderStrong,
+    strokeWidth: state ? 1.5 : 1,
+    cornerRadius: theme.radius,
+    padding: theme.control,
+  };
+}

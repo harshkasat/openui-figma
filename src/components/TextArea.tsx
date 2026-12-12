@@ -24,11 +24,11 @@ export const TextArea = defineComponent({
         value={field.value == null ? "" : String(field.value)}
         placeholder={props.placeholder ?? ""}
         onTextEditEnd={(event) => field.setValue(event.characters)}
-        fontSize={14}
+        fontSize={13}
         fill={theme.text}
         width="fill-parent"
         inputBehavior="multiline"
-        inputFrameProps={{ ...inputFrame, minHeight: (props.rows ?? 3) * 20 + 16 }}
+        inputFrameProps={{ ...inputFrame(field.error ? "error" : undefined), minHeight: (props.rows ?? 3) * 20 + 16 }}
       />
     );
   },

@@ -21,7 +21,7 @@ function numberBadge(position: number, filled: boolean) {
       horizontalAlignItems="center"
       verticalAlignItems="center"
     >
-      <Text fontSize={11} fontWeight={700} fill={filled ? "#FFFFFF" : theme.text}>
+      <Text fontSize={11} fontWeight={700} fill={filled ? theme.onAccent : theme.text}>
         {position}
       </Text>
     </AutoLayout>

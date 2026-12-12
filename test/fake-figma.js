@@ -5,7 +5,10 @@
 // - `widget.h` builds plain `{ type, props, children }` objects instead of canvas nodes.
 // - Synced state is a Map; `render()` calls the registered widget like Figma does after a change.
 // - `showUI` plays the hidden iframe: it answers each request with the lines `respond` returns,
-//   re-rendering after every line as Figma would.
+//   re-rendering after every line as Figma would. A `handoff` message (the visible window) is
+//   recorded instead.
+// - `usePropertyMenu` keeps the toolbar's items and change handler in `propertyMenu`.
+// - `fileStyles` is what the Plugin API's local styles and variables calls return.
 class FakeFigma {
   constructor(respond = () => []) {
     this.respond = respond;
@@ -17,6 +20,26 @@ class FakeFigma {
     this.frames = [];
     this.widgetFunction = null;
     this.effects = [];
+    /** The toolbar as last rendered: { items, onChange }. */
+    this.propertyMenu = null;
+    this.notifications = [];
+    /** Every showUI call's options, and every program sent to the Handoff window. */
+    this.shownUis = [];
+    this.handoffs = [];
+    this.fileStyles = { paints: [], variables: [], texts: [] };
+    this.editorType = "figma";
+    /** The page: the widget node, plus whatever Insert on canvas adds. */
+    this.widgetNode = { id: "fake-widget", x: 100, y: 50, width: 440, height: 600 };
+    this.currentPage = {
+      children: [this.widgetNode],
+      selection: [],
+      appendChild: (node) => void self.currentPage.children.push(node),
+    };
+    this.viewport = { scrolledTo: [], scrollAndZoomIntoView: (nodes) => void self.viewport.scrolledTo.push(nodes) };
+    /** Every tree handed to createNodeFromJSXAsync, and every font loaded before it. */
+    this.createdFromJsx = [];
+    this.loadedFonts = [];
+    this.variables = { getLocalVariablesAsync: async () => self.fileStyles.variables };
 
     const self = this;
     const names = [
@@ -43,6 +66,7 @@ class FakeFigma {
       waitForTask: (task) => void self.tasks.push(task),
       useWidgetNodeId: () => "fake-widget",
       useEffect: (effect) => void self.effects.push(effect),
+      usePropertyMenu: (items, onChange) => void (self.propertyMenu = { items, onChange }),
       register: (widgetFunction) => void (self.widgetFunction = widgetFunction),
     };
 
@@ -50,6 +74,7 @@ class FakeFigma {
       onmessage: null,
       close() {},
       postMessage: (message) => {
+        if (message.type === "handoff") return void self.handoffs.push(message.program);
         self.requests.push(message.request);
         // `respond` returns the answer's lines, or { mode, source, lines } to set the headers.
         const answer = self.respond(message.request);
@@ -65,13 +90,53 @@ class FakeFigma {
     };
   }
 
-  showUI() {
+  showUI(html, options) {
+    this.shownUis.push(options || {});
     // The real iframe loads asynchronously and then announces itself.
     Promise.resolve().then(() => this.ui.onmessage({ type: "ready" }));
   }
 
   openExternal(url) {
     this.openedUrls.push(url);
+  }
+
+  notify(message) {
+    this.notifications.push(message);
+  }
+
+  async loadFontAsync(font) {
+    this.loadedFonts.push(`${font.family}/${font.style}`);
+  }
+
+  /** Plays Figma creating layers from widget JSX: records the tree, returns a movable node. */
+  async createNodeFromJSXAsync(jsx) {
+    this.createdFromJsx.push(jsx);
+    const node = {
+      id: `layer-${this.createdFromJsx.length}`,
+      name: jsx.props.name,
+      x: 0,
+      y: 0,
+      width: jsx.props.width,
+      height: 500,
+      removed: false,
+      remove: () => {
+        node.removed = true;
+        this.currentPage.children = this.currentPage.children.filter((child) => child !== node);
+      },
+    };
+    return node;
+  }
+
+  async getNodeByIdAsync(id) {
+    return this.currentPage.children.find((node) => node.id === id) || null;
+  }
+
+  async getLocalPaintStylesAsync() {
+    return this.fileStyles.paints;
+  }
+
+  async getLocalTextStylesAsync() {
+    return this.fileStyles.texts;
   }
 
   /** Run the widget function against the current synced state. */

@@ -1,22 +1,33 @@
-/** Shared look of the default components. */
-export const theme = {
-  text: "#1F1F24",
-  muted: "#6B6B76",
-  surface: "#FFFFFF",
-  sunk: "#F1F1F4",
-  border: "#E3E3E8",
-  accent: "#5B5BD6",
-  accentHover: "#4A4AC4",
-  subtle: "#EEEEF2",
-  subtleHover: "#E2E2E8",
-  danger: "#D14343",
-  dangerHover: "#B83232",
-  radius: 8,
-  gap: 12,
-} as const;
+import { ThemeResolver, type Theme } from "../theme/ThemeResolver";
+import type { DesignTokens } from "../theme/tokens";
 
-/** OpenUI's spacing scale in widget pixels. */
-export const gaps: Record<string, number> = { none: 0, xs: 4, s: 8, m: 12, l: 16, xl: 24, "2xl": 32 };
+const resolver = new ThemeResolver();
+let appliedKey = "";
+
+/**
+ * The look every component draws with. It always holds the theme of the tokens applied last
+ * (`applyTokens`), so read it while rendering (`theme.accent` inside a component), never into a
+ * module-level constant.
+ */
+export const theme: Theme = resolver.resolve();
+
+/**
+ * Make `tokens` the theme of everything rendered from now on. Call it once at the start of a
+ * render: rendering is synchronous, so one widget's render never sees another's tokens.
+ */
+export function applyTokens(tokens?: Partial<DesignTokens>): Theme {
+  const key = JSON.stringify(tokens ?? {});
+  if (key !== appliedKey) {
+    Object.assign(theme, resolver.resolve(tokens));
+    appliedKey = key;
+  }
+  return theme;
+}
+
+/** A padding or size scaled by the theme's density. */
+export function space(pixels: number): number {
+  return Math.round(pixels * theme.densityScale);
+}
 
 /** Auto-layout props for OpenUI's flex props (direction, gap, align, justify, wrap). */
 export function flexLayout(props: {
@@ -32,7 +43,7 @@ export function flexLayout(props: {
   const spread = ["between", "around", "evenly"].includes(props.justify ?? "") && !props.wrap;
   return {
     direction: row ? "horizontal" : "vertical",
-    spacing: spread ? "auto" : (gaps[props.gap ?? "m"] ?? gaps.m),
+    spacing: spread ? "auto" : (theme.gaps[props.gap ?? "m"] ?? theme.gaps.m),
     wrap: row && props.wrap === true,
     horizontalAlignItems: row ? main : cross,
     verticalAlignItems: row ? cross : main,

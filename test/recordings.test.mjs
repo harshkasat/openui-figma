@@ -51,13 +51,15 @@ const programs = catalog.recordings.flatMap((recording) => [
 ]);
 const program = (name) => programs.find((candidate) => candidate.name === name).source;
 
-function render(source, { state = {}, isStreaming = false } = {}) {
-  const report = { states: [], actions: [] };
+function render(source, { state = {}, viewState = {}, isStreaming = false } = {}) {
+  const report = { states: [], actions: [], viewStates: [] };
   const session = new RenderSession({
     library: registry.library,
     source,
     isStreaming,
     state,
+    viewState,
+    onViewStateUpdate: (next) => report.viewStates.push(next),
     onStateUpdate: (next) => report.states.push(next),
     onAction: (event) => void report.actions.push(event),
   });
@@ -73,6 +75,16 @@ function clickable(tree, label) {
   assert.ok(matches.length > 0, `nothing clickable contains "${label}"`);
   return matches.at(-1);
 }
+/** Slider tracks: the clickable nodes with no text of their own, in document order. */
+const sliderTracks = (tree) =>
+  FakeFigma.findAll(tree, (n) => typeof n.props.onClick === "function" && texts(n).length === 0);
+/** Clicks far past the end of the nth slider's track, which sets it to its maximum. */
+const slideToMax = (index) => (tree) => sliderTracks(tree)[index].props.onClick({ offsetX: 100000 });
+const has = (tree, ...expected) => {
+  const drawn = texts(tree);
+  for (const text of expected) assert.ok(drawn.includes(text), `missing "${text}" in: ${drawn.join(" | ")}`);
+};
+
 /** Clicks, then redraws from the state the click saved, as Figma does. */
 async function click(source, state, pick) {
   const before = render(source, { state });
@@ -89,7 +101,12 @@ function match(prompt, onScreen) {
 }
 
 test("the catalog names real files and every chip prompt finds its own recording", () => {
-  assert.equal(catalog.recordings.length, 6);
+  assert.equal(catalog.recordings.length, 11);
+  assert.deepEqual(
+    catalog.recordings.slice(0, 5).map((recording) => recording.id),
+    ["pricing", "onboarding", "settings", "usability-test", "design-critique"],
+    "the designer demos come first",
+  );
   for (const recording of catalog.recordings) {
     assert.ok(existsSync(new URL(recording.file, folder)), recording.file);
     assert.ok(recording.label.length <= 20, `${recording.label} is too long for a chip`);
@@ -103,7 +120,7 @@ test("the catalog names real files and every chip prompt finds its own recording
 });
 
 test("every recording and merged follow-up parses clean, with every statement used", () => {
-  assert.equal(programs.length, 12);
+  assert.equal(programs.length, 27);
   for (const { name, source } of programs) {
     const { meta } = parser.parse(source);
     assert.deepEqual(meta.errors, [], name);
@@ -141,9 +158,8 @@ test("decision matrix: a slider click re-scores, re-ranks and renames the winner
   const ranking = (tree) => texts(tree).filter((text) => ["Northwind", "Acme Cloud", "Zephyr", "Lumen"].includes(text));
   assert.deepEqual(ranking(first.tree).slice(0, 3), ["Acme Cloud", "Zephyr", "Northwind"]);
 
-  // The first slider is the price weight; a click at the far end of its track sets it to 10.
-  const priceToTen = (tree) => FakeFigma.findAll(tree, (n) => n.type === "Frame" && n.props.onClick)[0].props.onClick({ offsetX: 300 });
-  const after = await click(source, {}, priceToTen);
+  // The first slider is the price weight; a click past the end of its track sets it to 10.
+  const after = await click(source, {}, slideToMax(0));
   assert.deepEqual(after.state.$wPrice, [10]);
   assert.ok(texts(after.tree).includes("Leading: Northwind"));
   assert.deepEqual(ranking(after.tree).slice(0, 3), ["Northwind", "Acme Cloud", "Zephyr"]);
@@ -208,6 +224,126 @@ test("planning poker: estimates stay hidden until the switch, then average and s
   const shownChart = render(program("planning-poker + chart"), { state: step.state });
   assert.ok(FakeFigma.findAll(shownChart.tree, () => true).length > FakeFigma.findAll(hiddenChart.tree, () => true).length + 5);
   assert.ok(texts(render(program("planning-poker + add-ticket")).tree).includes("API-140 · Rate limit the search endpoint"));
+});
+
+test("pricing: the yearly switch and the seats slider reprice every plan and move the recommendation", async () => {
+  const source = program("pricing");
+  has(render(source).tree, "Pricing", "Recommended for 5 seats: Starter", "$40 / month", "$80 / month", "$145 / month", "Choose Team");
+
+  let step = await click(source, {}, (tree) => clickable(tree, "Bill yearly").props.onClick());
+  assert.deepEqual(step.state.$billing, { yearly: true });
+  has(step.tree, "$32 / month", "$64 / month", "$116 / month", "Yearly saves $96 a year", "On Starter with 5 seats.");
+
+  step = await click(source, step.state, slideToMax(0));
+  assert.deepEqual(step.state.$seats, [50]);
+  has(step.tree, "On Business with 50 seats.", "$1160 / month", "$1450");
+
+  await clickable(step.tree, "Choose Business").props.onClick();
+  assert.equal(step.actions[0].humanFriendlyMessage, "Start the Business plan");
+  assert.deepEqual(step.actions[0].params.context, { plan: "business", seats: 50, yearly: true, monthlyTotal: 1160 });
+
+  const enterprise = render(program("pricing + enterprise"), { state: step.state });
+  has(enterprise.tree, "On Enterprise with 50 seats.", "Choose Enterprise", "$1800 / month");
+  has(render(program("pricing + compare"), { state: step.state }).tree, "Compare plans", "At 50 seats, billed yearly.");
+});
+
+test("onboarding: ticking steps fills the progress and the message changes when all are done", async () => {
+  const source = program("onboarding");
+  has(render(source).tree, "25% set up · 1 of 4 steps done", "Next: Invite a teammate", "Mark everything done");
+
+  let step = await click(source, {}, (tree) => clickable(tree, "Invite a teammate").props.onClick());
+  assert.equal(step.state.$done.invite, true);
+  has(step.tree, "50% set up · 2 of 4 steps done", "Next: Import your design library", "2 (50%)");
+
+  step = await click(source, step.state, (tree) => clickable(tree, "Mark everything done").props.onClick());
+  has(step.tree, "100% set up · 4 of 4 steps done", "You're all set", "Open my workspace");
+  assert.ok(!texts(step.tree).some((text) => text.startsWith("Next:")));
+
+  // A new step added by a follow-up is open even for a board that had finished the first four.
+  has(render(program("onboarding + add-step"), { state: step.state }).tree, "80% set up · 4 of 5 steps done", "Next: Connect Slack");
+  assert.equal(render(program("onboarding + ring"), { state: step.state }).session.errors.length, 0);
+});
+
+test("settings: typing shows unsaved changes, the form validates, tabs and switches recompute", async () => {
+  const source = program("settings");
+  const first = render(source);
+  has(first.tree, "Account settings", "Dana Kim · dana@loomboard.app", "All changes saved", "Profile", "Notifications", "Billing", "1 of 3 switched on");
+
+  // The first text field is the display name.
+  const typeName = (tree) => FakeFigma.findAll(tree, (n) => n.type === "Input")[0].props.onTextEditEnd({ characters: "Dana K" });
+  let step = await click(source, {}, typeName);
+  assert.equal(step.state.$name, "Dana K");
+  has(step.tree, "Dana K · dana@loomboard.app", "Unsaved changes");
+
+  await clickable(step.tree, "Save profile").props.onClick();
+  assert.equal(step.actions.length, 1, "a valid form is sent");
+  assert.equal(step.actions[0].humanFriendlyMessage, "Save my profile");
+  assert.deepEqual(step.actions[0].params.context, { name: "Dana K", email: "dana@loomboard.app", role: "designer" });
+
+  const invalid = render(source, { state: { ...step.state, $email: "not-an-email" } });
+  await clickable(invalid.tree, "Save profile").props.onClick();
+  assert.equal(invalid.actions.length, 0, "an invalid email is not sent");
+
+  step = await click(source, step.state, (tree) => clickable(tree, "Dark canvas").props.onClick());
+  has(step.tree, "2 of 3 switched on");
+
+  // The open tab is view state: open Billing, then move the seats slider.
+  clickable(first.tree, "Billing").props.onClick();
+  const viewState = first.viewStates.at(-1);
+  const billing = render(source, { viewState });
+  has(billing.tree, "Monthly total", "$128", "Update billing");
+  await slideToMax(0)(billing.tree);
+  has(render(source, { state: billing.states.at(-1), viewState }).tree, "30", "$480");
+
+  has(render(program("settings + danger-zone"), { state: step.state }).tree, "Danger zone", "Delete account");
+  has(render(program("settings + security")).tree, "Security");
+});
+
+test("usability test: flipping a participant updates the task, the overall rate and the severity", async () => {
+  const source = program("usability-test");
+  const tags = (tree) => texts(tree).filter((text) => ["Critical", "Major", "Minor"].includes(text));
+  const first = render(source);
+  has(first.tree, "47% overall success · 2 tasks under the 80% target", "4 of 5 passed · 80% success", "1 of 5 passed · 20% success");
+  assert.deepEqual(tags(first.tree), ["Minor", "Major", "Critical"]);
+
+  // Task 3 goes from 1 of 5 to 3 of 5: its issue drops from critical to major.
+  const flip = (variable) => (tree) =>
+    FakeFigma.findAll(tree, (n) => typeof n.props.onClick === "function" && n.type !== "Text")
+      .filter((n) => /^P\d (pass|fail)$/.test(texts(n).join("")))
+      [variable].props.onClick();
+  let step = await click(source, {}, flip(10)); // task c, P1
+  step = await click(source, step.state, flip(11)); // task c, P2
+  assert.deepEqual([step.state.$c1, step.state.$c2], [true, true]);
+  has(step.tree, "3 of 5 passed · 60% success", "60% overall success · 2 tasks under the 80% target");
+  assert.deepEqual(tags(step.tree), ["Minor", "Major", "Major"]);
+
+  has(render(program("usability-test + fix-first")).tree, "Fix first: Change the delivery date");
+  has(render(program("usability-test + fix-first"), { state: step.state }).tree, "Fix first: Apply a promo code");
+  has(render(program("usability-test + add-task")).tree, "4 · Check out as a guest", "55% overall success · 2 tasks under the 80% target");
+});
+
+test("design critique: sliders move the overall score and verdict, votes count, notes validate", async () => {
+  const source = program("design-critique");
+  has(render(source).tree, "3.3 / 5 overall · weakest: Accessibility (2)", "Needs polish", "3 votes · leaning iterate");
+
+  // The third slider is accessibility.
+  let step = await click(source, {}, slideToMax(2));
+  assert.deepEqual(step.state.$accessibility, [5]);
+  has(step.tree, "4 / 5 overall · weakest: Hierarchy (3)", "Ready to ship");
+
+  step = await click(source, step.state, (tree) => clickable(tree, "Ship it · 1").props.onClick());
+  has(step.tree, "Ship it · 2", "4 votes · split");
+
+  await clickable(step.tree, "Send note").props.onClick();
+  assert.equal(step.actions.length, 0, "an empty note is not sent");
+  const noted = render(source, { state: { ...step.state, $note: "Tighten the spacing above the total." } });
+  await clickable(noted.tree, "Send note").props.onClick();
+  assert.equal(noted.actions[0].humanFriendlyMessage, "Reviewer note for the designer");
+  assert.deepEqual(noted.actions[0].params.context, { note: "Tighten the spacing above the total.", overall: 4, weakest: "Hierarchy" });
+
+  has(render(program("design-critique + contrast")).tree, "Check dark-on-light contrast");
+  has(render(program("design-critique + contrast"), { state: step.state }).tree, "Contrast looks fine");
+  has(render(program("design-critique + criterion")).tree, "Consistency · matches the system", "3.2 / 5 overall · weakest: Accessibility (2)");
 });
 
 test("every line prefix of every recording renders while streaming without a component failing", () => {

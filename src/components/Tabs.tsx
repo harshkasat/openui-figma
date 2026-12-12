@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 import { defineComponent } from "../core/ComponentRegistry";
-import { theme } from "./theme";
+import { space, theme } from "./theme";
 import { ContentChildUnion } from "./unions";
 
 const { AutoLayout, Text } = figma.widget;
@@ -23,17 +23,19 @@ export const Tabs = defineComponent({
     const active = items.find((item) => item.props.value === stored) ?? items[0];
     if (!active) return null;
     return (
-      <AutoLayout direction="vertical" spacing={12} width="fill-parent">
-        <AutoLayout spacing={4} padding={4} cornerRadius={theme.radius} fill={theme.sunk} wrap={true} width="fill-parent">
+      <AutoLayout direction="vertical" spacing={theme.gap} width="fill-parent">
+        <AutoLayout spacing={2} padding={3} cornerRadius={theme.radius} fill={theme.subtle} wrap={true} width="fill-parent">
           {items.map((item) => (
             <AutoLayout
               key={item.props.value}
-              padding={{ horizontal: 12, vertical: 6 }}
-              cornerRadius={6}
-              fill={item === active ? theme.surface : theme.sunk}
+              padding={{ horizontal: 12, vertical: space(6) }}
+              cornerRadius={Math.max(theme.radius - 2, 0)}
+              fill={item === active ? theme.surface : theme.subtle}
+              effect={item === active ? theme.shadow : undefined}
+              hoverStyle={item === active ? undefined : { fill: theme.subtleHover }}
               onClick={() => setActive(item.props.value)}
             >
-              <Text fontSize={13} fontWeight={item === active ? 600 : 400} fill={theme.text}>
+              <Text fontSize={12} fontWeight={item === active ? 600 : 500} fill={item === active ? theme.text : theme.muted}>
                 {String(item.props.trigger ?? item.props.value)}
               </Text>
             </AutoLayout>

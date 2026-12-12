@@ -1,4 +1,4 @@
-/** Messages between the widget sandbox and the hidden streaming iframe. */
+/** Messages between the widget sandbox and its iframe (hidden when streaming, visible for Handoff). */
 
 /** What the widget asks the iframe to POST. */
 export interface StreamRequest {
@@ -14,7 +14,11 @@ export interface StreamMeta {
   source: "live" | "replay";
 }
 
-export type WidgetToUiMessage = { type: "start"; request: StreamRequest };
+export type WidgetToUiMessage =
+  /** Stream this request (the iframe stays hidden). */
+  | { type: "start"; request: StreamRequest }
+  /** Show this OpenUI Lang program in the visible Handoff window. */
+  | { type: "handoff"; program: string };
 
 export type UiToWidgetMessage =
   | { type: "ready" }
@@ -28,4 +32,6 @@ export type UiToWidgetMessage =
   /** One or more lines completed since the last message. */
   | { type: "lines"; lines: string[] }
   | { type: "done" }
+  /** The Handoff window's Done button was pressed. */
+  | { type: "close" }
   | { type: "error"; message: string };

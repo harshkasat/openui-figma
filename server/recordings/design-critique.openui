@@ -1,0 +1,32 @@
+root = Stack([card])
+$clarity = [4]
+$hierarchy = [3]
+$accessibility = [2]
+$delight = [4]
+$ship = 1
+$iterate = 2
+$note = ""
+card = Card([header, scoreLine, verdict, sliders, radar, votesHeader, votes, noteForm])
+header = CardHeader("Design critique · Checkout v3", "Score each criterion from 1 to 5. The overall score, verdict and chart follow.")
+criteria = [{name: "Clarity", score: $clarity[0]}, {name: "Hierarchy", score: $hierarchy[0]}, {name: "Accessibility", score: $accessibility[0]}, {name: "Delight", score: $delight[0]}]
+overall = @Round(@Avg(criteria.score), 1)
+weakest = @First(@Sort(criteria, "score", "asc"))
+scoreLine = TextContent("**" + overall + " / 5 overall** · weakest: " + weakest.name + " (" + weakest.score + ")", "large")
+verdict = overall >= 4 ? ready : (overall >= 3 ? polish : rework)
+ready = Callout("success", "Ready to ship", "The average clears the bar. Weakest is still " + weakest.name + " at " + weakest.score + ".")
+polish = TextCallout("warning", "Needs polish", "Raise " + weakest.name + " before the next review.")
+rework = Callout("error", "Back to the board", "Start with " + weakest.name + ": it scores " + weakest.score + " out of 5.")
+sliders = Stack([claritySlider, hierarchySlider, accessibilitySlider, delightSlider], "column", "s")
+claritySlider = Slider("clarity", "discrete", 1, 5, 1, [4], "Clarity · obvious next step", null, $clarity)
+hierarchySlider = Slider("hierarchy", "discrete", 1, 5, 1, [3], "Hierarchy · reading order", null, $hierarchy)
+accessibilitySlider = Slider("accessibility", "discrete", 1, 5, 1, [2], "Accessibility · contrast and targets", null, $accessibility)
+delightSlider = Slider("delight", "discrete", 1, 5, 1, [4], "Delight · feels considered", null, $delight)
+radar = RadarChart(criteria.name, [Series("Score", criteria.score)])
+votesHeader = InlineHeader("Reviewer votes", ($ship + $iterate) + " votes · " + ($ship > $iterate ? "leaning ship" : ($ship == $iterate ? "split" : "leaning iterate")))
+votes = Buttons([shipVote, iterateVote])
+shipVote = Button("Ship it · " + $ship, @Set($ship, $ship + 1))
+iterateVote = Button("Iterate · " + $iterate, @Set($iterate, $iterate + 1), "secondary")
+noteForm = Form("note", noteButtons, [noteField])
+noteField = FormControl("Reviewer note", TextArea("note", "What would you change first?", 3, {required: true, minLength: 5}, $note))
+noteButtons = Buttons([sendNote])
+sendNote = Button("Send note", @ToAssistant("Reviewer note for the designer", {note: $note, overall: overall, weakest: weakest.name}))

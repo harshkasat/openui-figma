@@ -15,12 +15,22 @@ interface CalloutLook {
 }
 
 const looks: Record<string, CalloutLook> = {
-  info: { tone: tones.info, icon: "info" },
+  info: {
+    get tone() {
+      return tones.info;
+    },
+    icon: "info",
+  },
   success: { tone: tones.success, icon: "circle-check" },
   warning: { tone: tones.warning, icon: "triangle-alert" },
   error: { tone: tones.danger, icon: "circle-x" },
   danger: { tone: tones.danger, icon: "circle-x" },
-  neutral: { tone: tones.neutral, icon: "info" },
+  neutral: {
+    get tone() {
+      return tones.neutral;
+    },
+    icon: "info",
+  },
 };
 
 function calloutView(look: CalloutLook, title: string, description: string, onDismiss?: () => void) {

@@ -1,6 +1,121 @@
 {
   "recordings": [
     {
+      "id": "pricing",
+      "file": "pricing.openui",
+      "label": "Pricing section",
+      "prompt": "Design a pricing section",
+      "keywords": ["pricing", "price"],
+      "followUps": [
+        {
+          "id": "enterprise",
+          "file": "pricing.enterprise.openui",
+          "label": "Add an enterprise plan",
+          "prompt": "Add an enterprise plan",
+          "keywords": ["enterprise"]
+        },
+        {
+          "id": "compare",
+          "file": "pricing.compare.openui",
+          "label": "Compare the plans",
+          "prompt": "Add a comparison table of the plans",
+          "keywords": ["comparison", "compare", "feature table"]
+        }
+      ]
+    },
+    {
+      "id": "onboarding",
+      "file": "onboarding.openui",
+      "label": "Onboarding checklist",
+      "prompt": "Show a product onboarding checklist",
+      "keywords": ["onboarding", "checklist"],
+      "followUps": [
+        {
+          "id": "add-step",
+          "file": "onboarding.add-step.openui",
+          "label": "Add a Slack step",
+          "prompt": "Add a step to connect Slack",
+          "keywords": ["slack", "add a step", "another step"]
+        },
+        {
+          "id": "ring",
+          "file": "onboarding.ring.openui",
+          "label": "Progress as a ring",
+          "prompt": "Show the progress as a ring",
+          "keywords": ["ring", "donut", "radial"]
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "file": "settings.openui",
+      "label": "Account settings",
+      "prompt": "Build an account settings panel",
+      "keywords": ["settings"],
+      "followUps": [
+        {
+          "id": "danger-zone",
+          "file": "settings.danger-zone.openui",
+          "label": "Add a danger zone",
+          "prompt": "Add a danger zone for deleting the account",
+          "keywords": ["danger", "delete account", "deleting"]
+        },
+        {
+          "id": "security",
+          "file": "settings.security.openui",
+          "label": "Add a security tab",
+          "prompt": "Add a security tab with password and two-step sign-in",
+          "keywords": ["security", "password", "two-step"]
+        }
+      ]
+    },
+    {
+      "id": "usability-test",
+      "file": "usability-test.openui",
+      "label": "Usability test",
+      "prompt": "Track our usability test",
+      "keywords": ["usability", "user test"],
+      "followUps": [
+        {
+          "id": "fix-first",
+          "file": "usability-test.fix-first.openui",
+          "label": "What to fix first",
+          "prompt": "Tell us what to fix first",
+          "keywords": ["fix first", "priorit", "worst"]
+        },
+        {
+          "id": "add-task",
+          "file": "usability-test.add-task.openui",
+          "label": "Add a task",
+          "prompt": "Add a task for guest checkout",
+          "keywords": ["add a task", "another task", "fourth task", "guest"]
+        }
+      ]
+    },
+    {
+      "id": "design-critique",
+      "file": "design-critique.openui",
+      "label": "Design critique",
+      "prompt": "Score this design with a critique scorecard",
+      "keywords": ["critique", "scorecard"],
+      "followUps": [
+        {
+          "id": "contrast",
+          "file": "design-critique.contrast.openui",
+          "label": "Contrast warning",
+          "prompt": "Add a dark-on-light contrast warning",
+          "keywords": ["contrast", "wcag", "dark-on-light"]
+        },
+        {
+          "id": "criterion",
+          "file": "design-critique.criterion.openui",
+          "label": "Add consistency",
+          "prompt": "Add a criterion for consistency",
+          "keywords": ["consistency", "add a criterion", "another criterion"]
+        }
+      ]
+    },
+    {
       "id": "decision-matrix",
       "file": "decision-matrix.openui",
       "label": "Decision matrix",

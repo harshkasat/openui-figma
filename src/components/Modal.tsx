@@ -24,19 +24,20 @@ export const Modal = defineComponent({
       <AutoLayout
         direction="vertical"
         spacing={theme.gap}
-        padding={16}
-        cornerRadius={12}
+        padding={theme.pad}
+        cornerRadius={theme.radiusLarge}
         fill={theme.surface}
-        stroke={theme.accent}
-        strokeWidth={2}
+        stroke={theme.accentBorder}
+        strokeWidth={1.5}
+        effect={theme.shadow}
         width="fill-parent"
       >
         <AutoLayout width="fill-parent" verticalAlignItems="center">
-          <Text fontSize={16} fontWeight={700} fill={theme.text} width="fill-parent">
+          <Text fontSize={15} fontWeight={600} fill={theme.text} width="fill-parent">
             {String(props.title ?? "")}
           </Text>
-          <AutoLayout padding={4} cornerRadius={6} hoverStyle={{ fill: theme.subtle }} onClick={() => field.setValue(false)}>
-            <Text fontSize={14} fill={theme.muted}>
+          <AutoLayout padding={4} cornerRadius={theme.radiusSmall} hoverStyle={{ fill: theme.subtle }} onClick={() => field.setValue(false)}>
+            <Text fontSize={12} fill={theme.muted}>
               ✕
             </Text>
           </AutoLayout>

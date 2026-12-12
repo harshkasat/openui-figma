@@ -1,0 +1,21 @@
+root = Stack([card])
+$done = {profile: true, invite: false, library: false, publish: false}
+card = Card([header, progressLine, progress, message, checklist, actions])
+header = CardHeader("Get started with Loomboard", "Four steps to your first shared prototype.")
+steps = [{title: "Complete your profile", hint: "People recognise comments from a face.", done: $done.profile == true}, {title: "Invite a teammate", hint: "Send one link and review together.", done: $done.invite == true}, {title: "Import your design library", hint: "Keep every prototype on brand.", done: $done.library == true}, {title: "Publish a prototype", hint: "Your first round of feedback is one click away.", done: $done.publish == true}]
+remaining = @Filter(steps, "done", "==", false)
+finished = @Count(steps) - @Count(remaining)
+next = @First(remaining)
+progressLine = TextContent("**" + @Round(finished / @Count(steps) * 100) + "% set up** · " + finished + " of " + @Count(steps) + " steps done", "large")
+progress = SingleStackedBarChart(["Done", "To do"], [finished, @Count(remaining)])
+message = @Count(remaining) == 0 ? allDone : nextUp
+allDone = Callout("success", "You're all set", "Your workspace is ready. Share your first prototype with the team.")
+nextUp = TextCallout("info", "Next: " + next.title, next.hint)
+checklist = Stack([stepBoxes])
+stepBoxes = CheckBoxGroup("steps", [CheckBoxItem("Complete your profile", "Add a photo and your role", "profile", true), CheckBoxItem("Invite a teammate", "Critique works best in pairs", "invite"), CheckBoxItem("Import your design library", "Bring colours and components", "library"), CheckBoxItem("Publish a prototype", "Share a link and collect comments", "publish")], null, $done)
+actions = @Count(remaining) == 0 ? doneActions : todoActions
+doneActions = Buttons([openWorkspace, restart])
+todoActions = Buttons([skip, restart])
+openWorkspace = Button("Open my workspace", @ToAssistant("Setup finished, open my workspace", {steps: @Count(steps)}))
+skip = Button("Mark everything done", @Set($done, {profile: true, invite: true, library: true, publish: true}), "secondary")
+restart = Button("Start over", @Reset($done), "tertiary")

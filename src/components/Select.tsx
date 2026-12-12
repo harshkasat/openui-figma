@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 import { defineComponent } from "../core/ComponentRegistry";
 import { inputFrame } from "./controls";
 import { rulesSchema } from "./rules";
-import { theme } from "./theme";
+import { space, theme } from "./theme";
 
 const { AutoLayout, Text } = figma.widget;
 
@@ -33,11 +33,11 @@ export const Select = defineComponent({
     const selected = items.find((item) => item.props.value === field.value);
     return (
       <AutoLayout direction="vertical" spacing={4} width="fill-parent">
-        <AutoLayout {...inputFrame} width="fill-parent" verticalAlignItems="center" onClick={() => setOpen(!open)}>
-          <Text fontSize={14} fill={selected ? theme.text : theme.muted} width="fill-parent">
+        <AutoLayout {...inputFrame(field.error ? "error" : open ? "active" : undefined)} width="fill-parent" verticalAlignItems="center" onClick={() => setOpen(!open)}>
+          <Text fontSize={13} fill={selected ? theme.text : theme.muted} width="fill-parent">
             {selected ? selected.props.label || selected.props.value : props.placeholder || "Select..."}
           </Text>
-          <Text fontSize={12} fill={theme.muted}>
+          <Text fontSize={11} fill={theme.muted}>
             {open ? "▴" : "▾"}
           </Text>
         </AutoLayout>
@@ -48,22 +48,23 @@ export const Select = defineComponent({
             cornerRadius={theme.radius}
             fill={theme.surface}
             stroke={theme.border}
+            effect={theme.shadow}
             width="fill-parent"
           >
             {items.map((item, index) => (
               <AutoLayout
                 key={index}
-                padding={{ horizontal: 8, vertical: 6 }}
-                cornerRadius={6}
+                padding={{ horizontal: 8, vertical: space(6) }}
+                cornerRadius={theme.radiusSmall}
                 width="fill-parent"
-                fill={item === selected ? theme.subtle : theme.surface}
-                hoverStyle={{ fill: theme.subtleHover }}
+                fill={item === selected ? theme.accentSoft : theme.surface}
+                hoverStyle={{ fill: theme.subtle }}
                 onClick={() => {
                   field.setValue(item.props.value);
                   setOpen(false);
                 }}
               >
-                <Text fontSize={14} fill={theme.text} width="fill-parent">
+                <Text fontSize={13} fill={item === selected ? theme.accentText : theme.text} width="fill-parent">
                   {item.props.label || item.props.value}
                 </Text>
               </AutoLayout>

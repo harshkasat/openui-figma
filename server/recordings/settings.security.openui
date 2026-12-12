@@ -1,0 +1,7 @@
+tabs = Tabs([profileTab, notifyTab, billingTab, securityTab])
+securityTab = TabItem("security", "Security", [securityForm])
+securityForm = Form("security", securityButtons, [passwordField, twoStepField])
+passwordField = FormControl("New password", Input("password", "At least 12 characters", "password", {required: true, minLength: 12}), "Use a phrase you can remember.")
+twoStepField = FormControl("Two-step sign-in", RadioGroup("twoStep", [RadioItem("Authenticator app", "Recommended", "app"), RadioItem("Text message", "Codes by SMS", "sms"), RadioItem("Off", "Password only", "off")], "app"))
+securityButtons = Buttons([saveSecurity])
+saveSecurity = Button("Update security", @ToAssistant("Update my sign-in security"))

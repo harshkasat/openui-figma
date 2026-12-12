@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 import { defineComponent } from "../../core/ComponentRegistry";
-import { theme } from "../theme";
+import { space, theme } from "../theme";
 import { ChartValue } from "./support/ChartData";
 
 const { AutoLayout, Rectangle, Text } = figma.widget;
@@ -22,7 +22,7 @@ function pagerButton(label: string, enabled: boolean, onClick: () => void) {
   return (
     <AutoLayout
       padding={{ horizontal: 8, vertical: 2 }}
-      cornerRadius={6}
+      cornerRadius={theme.radiusSmall}
       fill={theme.subtle}
       opacity={enabled ? 1 : 0.4}
       hoverStyle={enabled ? { fill: theme.subtleHover } : undefined}
@@ -63,7 +63,7 @@ export const Table = defineComponent({
       <AutoLayout
         key={key}
         width="fill-parent"
-        padding={{ horizontal: 8, vertical: 6 }}
+        padding={{ horizontal: 10, vertical: space(8) }}
         horizontalAlignItems={numeric ? "end" : "start"}
       >
         {content}
@@ -71,7 +71,8 @@ export const Table = defineComponent({
     );
     const text = (value: unknown, numeric: boolean, header = false) => (
       <Text
-        fontSize={12}
+        fontSize={header ? 11 : 12}
+        lineHeight={16}
         fontWeight={header ? 600 : 400}
         fill={header ? theme.muted : theme.text}
         width="fill-parent"
@@ -90,7 +91,7 @@ export const Table = defineComponent({
           stroke={theme.border}
           fill={theme.surface}
         >
-          <AutoLayout width="fill-parent" fill={theme.subtle}>
+          <AutoLayout width="fill-parent" fill={theme.sunk}>
             {columns.map((column, index) => cell(text(column.label, column.numeric, true), column.numeric, index))}
           </AutoLayout>
           {rows.map((row) => (

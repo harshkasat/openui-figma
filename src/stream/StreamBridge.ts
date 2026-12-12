@@ -18,8 +18,14 @@ export class StreamBridge {
   busy = false;
   private queue: Promise<unknown> = Promise.resolve();
 
-  /** @param html The iframe document: `__html__` in a widget. */
-  constructor(private readonly html: string) {}
+  /**
+   * @param html The iframe document: `__html__` in a widget.
+   * @param beforeOpen Called before the iframe is taken for a stream (e.g. to let go of a window).
+   */
+  constructor(
+    private readonly html: string,
+    private readonly beforeOpen?: () => void,
+  ) {}
 
   /**
    * Stream one request; the promise settles when the response ends. Hand the promise to Figma
@@ -35,6 +41,7 @@ export class StreamBridge {
 
   private open(request: StreamRequest, handlers: StreamHandlers): Promise<void> {
     this.busy = true;
+    this.beforeOpen?.();
     return new Promise<void>((resolve, reject) => {
       figma.showUI(this.html, { visible: false });
       figma.ui.onmessage = (message: UiToWidgetMessage) => {

@@ -18,7 +18,7 @@ export const Label = defineComponent({
   description: "Text label",
   props: z.object({ text: z.string() }),
   component: ({ props }) => (
-    <Text fontSize={13} fontWeight={600} fill={theme.text} width="fill-parent">
+    <Text fontSize={12} fontWeight={600} fill={theme.text} width="fill-parent">
       {String(props.text ?? "")}
     </Text>
   ),
@@ -47,16 +47,16 @@ export const FormControl = defineComponent({
     const error = input?.name ? ui.fieldError(input.name) : undefined;
     return (
       <AutoLayout direction="vertical" spacing={6} width="fill-parent">
-        <Text fontSize={13} fontWeight={600} fill={theme.text} width="fill-parent">
+        <Text fontSize={12} fontWeight={600} fill={theme.text} width="fill-parent">
           {String(props.label ?? "") + (input?.rules?.required ? " *" : "")}
         </Text>
         {renderNode(props.input)}
         {error ? (
-          <Text fontSize={12} fill={theme.danger} width="fill-parent">
+          <Text fontSize={11} fontWeight={500} fill={theme.danger} width="fill-parent">
             {error}
           </Text>
         ) : props.hint ? (
-          <Text fontSize={12} fill={theme.muted} width="fill-parent">
+          <Text fontSize={11} fill={theme.muted} width="fill-parent">
             {String(props.hint)}
           </Text>
         ) : null}
@@ -75,7 +75,7 @@ export const Form = defineComponent({
   }),
   component: ({ props, renderNode }) => (
     // Fields render first, so they are registered for validation before a button can be clicked.
-    <AutoLayout direction="vertical" spacing={16} width="fill-parent">
+    <AutoLayout direction="vertical" spacing={theme.gaps.l} width="fill-parent">
       {renderNode(props.fields, { form: props.name })}
       {renderNode(props.buttons, { form: props.name })}
     </AutoLayout>

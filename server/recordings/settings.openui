@@ -1,0 +1,40 @@
+root = Stack([card])
+$name = "Dana Kim"
+$email = "dana@loomboard.app"
+$role = "designer"
+$channels = {comments: true, mentions: true, summary: false}
+$digest = "daily"
+$seats = [8]
+$prefs = {dark: false, motion: true, beta: false}
+card = Card([header, status, tabs, prefsHeader, prefsBox])
+header = CardHeader("Account settings", $name + " · " + $email)
+status = ($name == "Dana Kim" && $email == "dana@loomboard.app") ? saved : unsaved
+saved = TextCallout("neutral", "All changes saved", "Edit your name or email and this panel follows.")
+unsaved = Callout("warning", "Unsaved changes", "Your profile will be saved as **" + $name + "** (" + $email + ").")
+tabs = Tabs([profileTab, notifyTab, billingTab])
+profileTab = TabItem("profile", "Profile", [profileForm])
+profileForm = Form("profile", profileButtons, [nameField, emailField, roleField, bioField])
+nameField = FormControl("Display name", Input("name", "Your name", "text", {required: true, minLength: 2}, $name))
+emailField = FormControl("Email", Input("email", "you@company.com", "email", {required: true, email: true}, $email), "Used for sign-in and receipts.")
+roleField = FormControl("Role", Select("role", [SelectItem("designer", "Product designer"), SelectItem("researcher", "UX researcher"), SelectItem("lead", "Design lead")], "Pick a role", {required: true}, $role))
+bioField = FormControl("Bio", TextArea("bio", "A line about you", 3, {maxLength: 160}), "Up to 160 characters.")
+profileButtons = Buttons([saveProfile, revert])
+saveProfile = Button("Save profile", @ToAssistant("Save my profile", {name: $name, email: $email, role: $role}))
+revert = Button("Revert", @Reset($name, $email, $role), "secondary")
+notifyTab = TabItem("notifications", "Notifications", [notifyForm])
+notifyForm = Form("notifications", notifyButtons, [channelsField, digestField])
+channelsField = FormControl("Notify me about", CheckBoxGroup("channels", [CheckBoxItem("Comments", "Someone replies on your frames", "comments", true), CheckBoxItem("Mentions", "You are mentioned in a thread", "mentions", true), CheckBoxItem("Weekly summary", "A recap every Monday", "summary")], null, $channels))
+digestField = FormControl("Email digest", RadioGroup("digest", [RadioItem("Instant", "As it happens", "instant"), RadioItem("Daily", "One email at 9:00", "daily"), RadioItem("Off", "No email", "off")], "daily", null, $digest), $digest == "off" ? "You will only see notifications inside the app." : "Sent to " + $email + ".")
+notifyButtons = Buttons([saveNotify])
+saveNotify = Button("Save notifications", @ToAssistant("Save my notification choices", {channels: $channels, digest: $digest}))
+billingTab = TabItem("billing", "Billing", [billingSummary, billingForm])
+billingSummary = EntityList([{left: "Plan", right: "Team"}, {left: "Seats", right: "" + $seats[0], rightVariant: "number"}, {left: "Per seat", right: "$16", rightVariant: "number"}], "default", {left: "Subscription", right: "Monthly"}, {left: "Monthly total", right: "$" + ($seats[0] * 16), rightVariant: "number"})
+billingForm = Form("billing", billingButtons, [seatsField, invoiceField])
+seatsField = FormControl("Seats", Slider("seats", "discrete", 1, 30, 1, [8], "Seats", null, $seats))
+invoiceField = FormControl("Invoice email", Input("invoiceEmail", "billing@company.com", "email", {required: true, email: true}))
+billingButtons = Buttons([saveBilling])
+saveBilling = Button("Update billing", @ToAssistant("Update billing", {seats: $seats[0], monthly: $seats[0] * 16}))
+prefsOn = @Count(@Filter([{on: $prefs.dark == true}, {on: $prefs.motion == true}, {on: $prefs.beta == true}], "on", "==", true))
+prefsHeader = InlineHeader("Preferences", prefsOn + " of 3 switched on")
+prefsBox = Stack([prefSwitches])
+prefSwitches = SwitchGroup("prefs", [SwitchItem("Dark canvas", "Use a dark background on boards", "dark"), SwitchItem("Motion", "Animate transitions", "motion", true), SwitchItem("Beta features", "Try new tools early", "beta")], "card", $prefs)

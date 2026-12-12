@@ -58,7 +58,7 @@ export const Carousel = defineComponent({
           direction="vertical"
           spacing={theme.gap}
           padding={12}
-          cornerRadius={12}
+          cornerRadius={theme.radiusLarge}
           width="fill-parent"
           fill={props.variant === "sunk" ? theme.sunk : theme.surface}
           stroke={theme.border}

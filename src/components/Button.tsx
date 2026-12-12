@@ -1,7 +1,7 @@
 import { action } from "@openuidev/lang-core";
 import { z } from "zod/v4";
 import { defineComponent } from "../core/ComponentRegistry";
-import { theme } from "./theme";
+import { space, theme } from "./theme";
 
 const { AutoLayout, Text } = figma.widget;
 
@@ -12,16 +12,24 @@ const paddings = {
   large: { horizontal: 18, vertical: 10 },
 } as const;
 
-function colors(variant: string, destructive: boolean) {
+function colors(
+  variant: string,
+  destructive: boolean,
+): { fill: string; hover: string; text: string; stroke?: string } {
   if (variant === "secondary") {
-    return { fill: theme.subtle, hover: theme.subtleHover, text: destructive ? theme.danger : theme.text };
+    return {
+      fill: theme.surface,
+      hover: theme.subtle,
+      text: destructive ? theme.danger : theme.text,
+      stroke: theme.borderStrong,
+    };
   }
   if (variant === "tertiary") {
-    return { fill: "#FFFFFF00", hover: theme.subtle, text: destructive ? theme.danger : theme.accent };
+    return { fill: "#FFFFFF00", hover: theme.subtle, text: destructive ? theme.danger : theme.accentText };
   }
   return destructive
     ? { fill: theme.danger, hover: theme.dangerHover, text: "#FFFFFF" }
-    : { fill: theme.accent, hover: theme.accentHover, text: "#FFFFFF" };
+    : { fill: theme.accent, hover: theme.accentHover, text: theme.onAccent };
 }
 
 export const Button = defineComponent({
@@ -37,11 +45,13 @@ export const Button = defineComponent({
   component: ({ props, ui }) => {
     const variant = props.variant ?? "primary";
     const color = colors(variant, props.type === "destructive");
+    const padding = paddings[props.size ?? "medium"] ?? paddings.medium;
     return (
       <AutoLayout
-        padding={paddings[props.size ?? "medium"] ?? paddings.medium}
+        padding={{ horizontal: padding.horizontal, vertical: space(padding.vertical) }}
         cornerRadius={theme.radius}
         fill={color.fill}
+        stroke={color.stroke}
         hoverStyle={{ fill: color.hover }}
         // The returned promise keeps the widget alive until the action (e.g. a stream) is done.
         // Like the standard library, only a primary button validates its form first.

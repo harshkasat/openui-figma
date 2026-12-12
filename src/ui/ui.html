@@ -1,5 +1,30 @@
 <!doctype html>
 <meta charset="utf-8" />
+<style>
+  body { margin: 0; font: 13px/1.5 Inter, system-ui, sans-serif; color: #1c1f26; background: #fff; }
+  #handoff { display: none; box-sizing: border-box; height: 100vh; padding: 16px; gap: 12px; flex-direction: column; }
+  #handoff.open { display: flex; }
+  #handoff h1 { margin: 0; font-size: 14px; font-weight: 600; }
+  #handoff p { margin: 0; color: #5b6272; }
+  #program { flex: 1; resize: none; padding: 12px; border: 1px solid #dfe2e8; border-radius: 8px; background: #f7f8fa;
+    color: #1c1f26; font: 12px/1.6 "Roboto Mono", ui-monospace, Menlo, monospace; white-space: pre; outline: none; }
+  #program:focus { border-color: #5b5bd6; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row span { flex: 1; color: #5b6272; font-size: 12px; }
+  button { font: inherit; font-weight: 600; padding: 7px 14px; border-radius: 8px; border: 1px solid #c9cdd6; background: #fff; color: #1c1f26; cursor: pointer; }
+  button.primary { border-color: #5b5bd6; background: #5b5bd6; color: #fff; }
+  button:focus-visible { outline: 2px solid #5b5bd6; outline-offset: 2px; }
+</style>
+<section id="handoff">
+  <h1>The program on your board</h1>
+  <p>This is OpenUI Lang. The same program renders with OpenUI's React, Vue, Svelte, SwiftUI and Compose renderers, so what you see here is what ships.</p>
+  <textarea id="program" readonly spellcheck="false" aria-label="OpenUI Lang program"></textarea>
+  <div class="row">
+    <span id="copied" role="status"></span>
+    <button id="done" type="button">Done</button>
+    <button id="copy" type="button" class="primary">Copy program</button>
+  </div>
+</section>
 <script>
 /*__UI_SCRIPT__*/
 </script>

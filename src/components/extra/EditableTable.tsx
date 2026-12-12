@@ -159,7 +159,7 @@ export const EditableTable = defineComponent({
                 return form.triggerAction("Save Changes");
               }}
             >
-              <Text fontSize={12} fontWeight={600} fill="#FFFFFF">
+              <Text fontSize={12} fontWeight={600} fill={theme.onAccent}>
                 Save changes
               </Text>
             </AutoLayout>

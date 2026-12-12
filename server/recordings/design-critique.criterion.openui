@@ -1,0 +1,4 @@
+$consistency = [3]
+criteria = [{name: "Clarity", score: $clarity[0]}, {name: "Hierarchy", score: $hierarchy[0]}, {name: "Accessibility", score: $accessibility[0]}, {name: "Delight", score: $delight[0]}, {name: "Consistency", score: $consistency[0]}]
+sliders = Stack([claritySlider, hierarchySlider, accessibilitySlider, delightSlider, consistencySlider], "column", "s")
+consistencySlider = Slider("consistency", "discrete", 1, 5, 1, [3], "Consistency · matches the system", null, $consistency)

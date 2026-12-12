@@ -1,0 +1,17 @@
+$d1 = true
+$d2 = true
+$d3 = true
+$d4 = false
+$d5 = true
+tasks = Stack([aTask, bTask, cTask, dTask], "column", "m")
+dPass = ($d1 ? 1 : 0) + ($d2 ? 1 : 0) + ($d3 ? 1 : 0) + ($d4 ? 1 : 0) + ($d5 ? 1 : 0)
+dTask = Card([dHead, dRow], "sunk", "column", "s")
+dHead = InlineHeader("4 · Check out as a guest", dPass + " of 5 passed · " + (dPass * 20) + "% success")
+dRow = Buttons([dP1, dP2, dP3, dP4, dP5])
+dP1 = Button($d1 ? "P1 pass" : "P1 fail", @Set($d1, !$d1), $d1 ? "primary" : "secondary", "normal", "extra-small")
+dP2 = Button($d2 ? "P2 pass" : "P2 fail", @Set($d2, !$d2), $d2 ? "primary" : "secondary", "normal", "extra-small")
+dP3 = Button($d3 ? "P3 pass" : "P3 fail", @Set($d3, !$d3), $d3 ? "primary" : "secondary", "normal", "extra-small")
+dP4 = Button($d4 ? "P4 pass" : "P4 fail", @Set($d4, !$d4), $d4 ? "primary" : "secondary", "normal", "extra-small")
+dP5 = Button($d5 ? "P5 pass" : "P5 fail", @Set($d5, !$d5), $d5 ? "primary" : "secondary", "normal", "extra-small")
+results = [{task: "Find a saved card", issue: "Saved cards hide behind More options", rate: aPass * 20}, {task: "Apply a promo code", issue: "Promo field only appears after shipping", rate: bPass * 20}, {task: "Change the delivery date", issue: "Calendar closes when scrolling on mobile", rate: cPass * 20}, {task: "Check out as a guest", issue: "Guest link looks like a disabled label", rate: dPass * 20}]
+clear = Button("Reset round", @Reset($a1, $a2, $a3, $a4, $a5, $b1, $b2, $b3, $b4, $b5, $c1, $c2, $c3, $c4, $c5, $d1, $d2, $d3, $d4, $d5), "secondary")

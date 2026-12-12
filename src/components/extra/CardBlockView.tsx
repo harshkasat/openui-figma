@@ -1,7 +1,7 @@
 import type { ActionPlan } from "@openuidev/lang-core";
 import type { ElementScope } from "../../core/ElementScope";
 import { PropReader } from "../content/PropReader";
-import { gaps, theme } from "../theme";
+import { theme } from "../theme";
 import { CardAction } from "./CardAction";
 import { pageOf, pager } from "./Pager";
 
@@ -79,8 +79,8 @@ export class CardBlockView {
         key={index}
         direction="vertical"
         spacing={8}
-        padding={12}
-        cornerRadius={12}
+        padding={theme.pad - 4}
+        cornerRadius={theme.radiusLarge}
         width="fill-parent"
         fill={card.tinted ? theme.subtle : theme.surface}
         stroke={theme.border}
@@ -104,6 +104,6 @@ export class CardBlockView {
   private get gap(): number {
     const gap = this.block.value("gap");
     if (typeof gap === "number" && Number.isFinite(gap)) return Math.max(0, gap);
-    return gaps[String(gap)] ?? gaps.m;
+    return theme.gaps[String(gap)] ?? theme.gaps.m;
   }
 }

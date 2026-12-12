@@ -26,11 +26,11 @@ export const Input = defineComponent({
         value={props.type === "password" ? "•".repeat(text.length) : text}
         placeholder={props.placeholder ?? ""}
         onTextEditEnd={(event) => field.setValue(event.characters)}
-        fontSize={14}
+        fontSize={13}
         fill={theme.text}
         width="fill-parent"
         inputBehavior="truncate"
-        inputFrameProps={inputFrame}
+        inputFrameProps={inputFrame(field.error ? "error" : undefined)}
       />
     );
   },

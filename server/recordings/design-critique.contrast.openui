@@ -1,0 +1,4 @@
+card = Card([header, scoreLine, verdict, contrast, sliders, radar, votesHeader, votes, noteForm])
+contrast = $accessibility[0] < 3 ? contrastWarning : contrastOk
+contrastWarning = Callout("warning", "Check dark-on-light contrast", "Accessibility scores " + $accessibility[0] + " of 5. Body text on light surfaces needs a contrast ratio of at least 4.5:1 (WCAG AA), large text 3:1.")
+contrastOk = TextCallout("success", "Contrast looks fine", "Accessibility scores " + $accessibility[0] + " of 5.")

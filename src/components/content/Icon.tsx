@@ -44,7 +44,7 @@ function tagView(text: string, tone: Tone, sized: PropReader, icon?: PropReader,
       key={key}
       spacing={4}
       padding={{ horizontal: size.horizontal, vertical: size.vertical }}
-      cornerRadius={6}
+      cornerRadius={theme.radiusSmall}
       fill={tone.bg}
       verticalAlignItems="center"
     >
@@ -88,12 +88,12 @@ export const TagBlock = defineComponent({
   },
 });
 
-const badgeLooks: Record<string, { bg: string; fg: string }> = {
+const badgeLooks = (): Record<string, { bg: string; fg: string }> => ({
   ...tones,
-  inverted: { bg: theme.text, fg: "#FFFFFF" },
-  filled: { bg: theme.accent, fg: "#FFFFFF" },
-  soft: { bg: "#ECECFB", fg: theme.accent },
-};
+  inverted: { bg: theme.text, fg: theme.surface },
+  filled: { bg: theme.accent, fg: theme.onAccent },
+  soft: { bg: theme.accentSoft, fg: theme.accentText },
+});
 
 const badgeSizes: Record<string, number> = { xs: 20, s: 24, sm: 24, m: 32, md: 32, l: 40, lg: 40, xl: 48 };
 
@@ -114,7 +114,7 @@ export const IconText = defineComponent({
   }),
   component: ({ props }) => {
     const read = new PropReader(props);
-    const look = read.pick("iconVariant", badgeLooks, "neutral");
+    const look = read.pick("iconVariant", badgeLooks(), "neutral");
     const size = read.pick("iconSize", badgeSizes, "m");
     const vertical = props.layout === "vertical";
     return (
@@ -140,11 +140,11 @@ export const IconText = defineComponent({
   },
 });
 
-const buttonLooks: Record<string, { fill: string; hover: string; fg: string }> = {
-  primary: { fill: theme.accent, hover: theme.accentHover, fg: "#FFFFFF" },
+const buttonLooks = (): Record<string, { fill: string; hover: string; fg: string }> => ({
+  primary: { fill: theme.accent, hover: theme.accentHover, fg: theme.onAccent },
   secondary: { fill: theme.subtle, hover: theme.subtleHover, fg: theme.text },
   tertiary: { fill: theme.surface, hover: theme.subtle, fg: theme.text },
-};
+});
 
 const buttonSizes: Record<string, number> = { "extra-small": 24, small: 28, medium: 32, large: 40 };
 
@@ -162,7 +162,7 @@ export const IconButton = defineComponent({
   }),
   component: ({ props, ui }) => {
     const read = new PropReader(props);
-    const look = read.pick("variant", buttonLooks, "secondary");
+    const look = read.pick("variant", buttonLooks(), "secondary");
     const size = read.pick("size", buttonSizes, "medium");
     const label = read.text("name");
     return (

@@ -63,7 +63,7 @@ export const DatePicker = defineComponent({
 
     return (
       <AutoLayout direction="vertical" spacing={4} width="fill-parent">
-        <AutoLayout {...inputFrame} width="fill-parent" verticalAlignItems="center" onClick={() => setOpen(!open)}>
+        <AutoLayout {...inputFrame(open ? "active" : undefined)} width="fill-parent" verticalAlignItems="center" onClick={() => setOpen(!open)}>
           <Text fontSize={14} fill={summary ? theme.text : theme.muted} width="fill-parent">
             {summary || (ranged ? "Pick a date range" : "Pick a date")}
           </Text>
@@ -101,14 +101,14 @@ export const DatePicker = defineComponent({
                       key={index}
                       width="fill-parent"
                       height={26}
-                      cornerRadius={6}
+                      cornerRadius={theme.radiusSmall}
                       horizontalAlignItems="center"
                       verticalAlignItems="center"
                       fill={edge ? theme.accent : inside ? theme.subtle : theme.surface}
                       hoverStyle={edge ? undefined : { fill: theme.subtleHover }}
                       onClick={() => pick(date)}
                     >
-                      <Text fontSize={12} fill={edge ? "#FFFFFF" : theme.text}>
+                      <Text fontSize={12} fill={edge ? theme.onAccent : theme.text}>
                         {String(day)}
                       </Text>
                     </AutoLayout>

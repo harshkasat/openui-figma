@@ -43,10 +43,33 @@ independent of each other and can be applied in any order, one after another.
 `$variable` values the people on the board already set (votes, weights) survive a patch, because
 they live in the widget's state, not in the program.
 
-## The showcase demos
+## The designer demos
 
-Everything below recomputes inside the widget from `$variables`; no model call is involved until a
-button with `@ToAssistant` is clicked.
+First in the catalog, so their chips come first. Everything recomputes inside the widget from
+`$variables`; a model is only involved when a button with `@ToAssistant` is clicked.
+
+| Recording | What is wired together | Follow-ups |
+| --- | --- | --- |
+| `pricing` | A yearly switch (`$billing`) and a seats slider (`$seats`) reprice three plan cards drawn by one `@Each` over `plans`; the recommended plan (badge, card style, primary button) follows the seat count, and the callout shows the yearly saving | `enterprise` adds a fourth plan as one data line and extends the recommendation; `compare` adds a comparison table at the current seats and cycle |
+| `onboarding` | A checklist bound to `$done`; the percentage, the progress bar, the "Next" hint and the buttons come from `@Filter` / `@Count` over `steps`; a success callout replaces the hint when nothing is left | `add-step` adds a "Connect Slack" step (open even on a board that had finished); `ring` swaps the bar for a half donut |
+| `settings` | Tabs with three validated forms; the header and an "unsaved changes" callout follow `$name` / `$email`; the digest hint follows `$digest`; the billing total follows the seats slider; a switch group feeds a counter | `danger-zone` adds a destructive section; `security` adds a fourth tab |
+| `usability-test` | One pass/fail button per participant and task (`@Set($a1, !$a1)`); success rate per task, overall rate, the chart and each issue's severity tag follow | `fix-first` adds a callout for the task with the lowest rate (`@Sort`); `add-task` adds a fourth task |
+| `design-critique` | Four sliders feed `criteria`; the overall score (`@Avg`), the weakest criterion (`@Sort`), the verdict callout and the radar chart follow; two vote buttons count, and a validated note goes to the assistant | `contrast` adds a WCAG contrast warning that shows while accessibility scores under 3; `criterion` adds a "Consistency" slider to the score and chart |
+
+Their texts are drawn in an order that keeps streaming tidy: data and the values computed from
+it come before the statements that print them, so no half-computed sentence is shown.
+
+Choices forced by the library:
+
+- `SwitchGroup`, `CheckBoxGroup` and `Slider` are not in the child lists of `Card` or `TabItem`,
+  so outside a `Form` they sit in a `Stack`. That is why the settings switches are below the tabs
+  and the notification choices are checkboxes in a form.
+- Widgets have no drag: a slider is set by clicking its track.
+- `Chips` has no `$binding`, so its value cannot feed an expression; the usability tracker uses
+  one small button per participant instead.
+
+## The team demos
+
 
 | Recording | What is wired together | Follow-ups |
 | --- | --- | --- |

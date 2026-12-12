@@ -1,0 +1,18 @@
+root = Stack([card])
+$billing = {yearly: false}
+$seats = [5]
+card = Card([header, controls, savings, planList, footnote])
+header = CardHeader("Pricing", "Pick a billing cycle and a team size. Every price follows.")
+controls = Stack([cycle, seats], "column", "s")
+cycle = SwitchGroup("billing", [SwitchItem("Bill yearly", "Save 20% compared to monthly", "yearly")], "clear", $billing)
+seats = Slider("seats", "discrete", 1, 50, 1, [5], "Seats", null, $seats)
+plans = [{id: "starter", name: "Starter", tagline: "For solo designers", perSeat: 8, features: "3 projects · community support"}, {id: "team", name: "Team", tagline: "For product teams", perSeat: 16, features: "Unlimited projects · shared libraries"}, {id: "business", name: "Business", tagline: "For design orgs", perSeat: 29, features: "SSO · audit log · priority support"}]
+factor = $billing.yearly ? 0.8 : 1
+recommended = $seats[0] <= 5 ? "starter" : ($seats[0] <= 20 ? "team" : "business")
+priced = @Each(plans, "p", {id: p.id, name: p.name, tagline: p.tagline, features: p.features, perSeat: p.perSeat, list: p.perSeat * $seats[0], total: @Round(p.perSeat * $seats[0] * factor)})
+pick = @First(@Filter(priced, "id", "==", recommended))
+savings = $billing.yearly ? saved : nudge
+saved = Callout("success", "Yearly saves $" + ((pick.list - pick.total) * 12) + " a year", "On " + pick.name + " with " + $seats[0] + " seats.")
+nudge = TextCallout("info", "Recommended for " + $seats[0] + " seats: " + pick.name, "Switch to yearly billing to save $" + @Round(pick.list * 0.2 * 12) + " a year.")
+planList = Stack(@Each(priced, "p", Card([Stack([InlineHeader(p.name, p.tagline), p.id == recommended ? Tag("Recommended", Icon("star"), "sm", "success") : Tag("$" + p.perSeat + " per seat", null, "sm", "neutral")], "row", "s", "center", "between"), Stack([MetricIndicatorWithStrikethrough("$" + p.total + " / month", p.features, $billing.yearly ? "$" + p.list : null)]), Buttons([Button("Choose " + p.name, @ToAssistant("Start the " + p.name + " plan", {plan: p.id, seats: $seats[0], yearly: $billing.yearly, monthlyTotal: p.total}), p.id == recommended ? "primary" : "secondary")])], p.id == recommended ? "card" : "sunk", "column", "s")), "column", "m")
+footnote = TextContent("Prices in USD per month, before tax.", "small")

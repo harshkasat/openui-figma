@@ -50,7 +50,10 @@ function headerView(read: PropReader, titleKey: string, subtitleKey: string, fon
 const body = (fontSize: number, fontWeight: TextStyle["fontWeight"] = 400): TextStyle => ({
   fontSize,
   fontWeight,
-  fill: theme.text,
+  // A getter: the text colour follows the designer's tokens.
+  get fill() {
+    return theme.text;
+  },
 });
 
 const textContentSizes: Record<string, TextStyle> = {

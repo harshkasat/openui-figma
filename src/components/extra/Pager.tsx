@@ -6,7 +6,7 @@ function arrow(label: string, enabled: boolean, onClick: () => void) {
   return (
     <AutoLayout
       padding={{ horizontal: 10, vertical: 2 }}
-      cornerRadius={6}
+      cornerRadius={theme.radiusSmall}
       fill={theme.subtle}
       opacity={enabled ? 1 : 0.4}
       hoverStyle={enabled ? { fill: theme.subtleHover } : undefined}

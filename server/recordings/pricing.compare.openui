@@ -1,0 +1,3 @@
+card = Card([header, controls, savings, planList, compareHeader, compare, footnote])
+compareHeader = InlineHeader("Compare plans", "At " + $seats[0] + " seats, " + ($billing.yearly ? "billed yearly" : "billed monthly") + ".")
+compare = Table([Col("Plan", priced.name), Col("Monthly", @Each(priced, "p", "$" + p.total)), Col("Includes", priced.features)])

@@ -10,7 +10,6 @@ const tints = {
   warning: "#FFF3D6",
   error: "#FDE7E7",
   success: "#E3F6EA",
-  neutral: theme.sunk,
 } as const;
 
 export const Callout = defineComponent({
@@ -32,7 +31,7 @@ export const Callout = defineComponent({
         spacing={2}
         padding={12}
         cornerRadius={theme.radius}
-        fill={tints[props.variant] ?? tints.info}
+        fill={props.variant === "neutral" ? theme.sunk : (tints[props.variant] ?? tints.info)}
         width="fill-parent"
         onClick={field.isReactive ? () => field.setValue(false) : undefined}
       >

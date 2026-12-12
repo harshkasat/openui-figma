@@ -44,7 +44,24 @@ const sandboxSafe = {
     });
   },
 };
-const sandbox = { ...shared, write: false, plugins: [sandboxSafe] };
+// In the shipped bundles JSX compiles to `themedH(...)` (src/core/jsx.ts): figma.widget.h, plus the
+// theme's font on text nodes and the capture mode Insert on canvas uses. `inject` imports it
+// wherever JSX is used. tsconfig.json keeps "figma.widget.h" for the type checker (same types)
+// and esbuild would take the factory from there, so the compiler options are given here instead.
+const sandbox = {
+  ...shared,
+  tsconfigRaw: {
+    compilerOptions: {
+      jsx: "react",
+      jsxFactory: "themedH",
+      jsxFragmentFactory: "figma.widget.Fragment",
+      strict: true,
+    },
+  },
+  inject: ["src/core/jsx.ts"],
+  write: false,
+  plugins: [sandboxSafe],
+};
 
 const targets = [
   // The widget itself is minified for release builds; `--watch` keeps it readable for debugging.

@@ -1,0 +1,3 @@
+card = Card([header, overall, fixFirst, tasks, chartHeader, chart, issuesHeader, issues, actions])
+fixFirst = Callout("warning", "Fix first: " + worst.task, worst.issue + ". Only " + worst.rate + "% of participants finished this task.")
+worst = @First(@Sort(results, "rate", "asc"))

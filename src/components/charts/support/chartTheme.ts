@@ -6,20 +6,38 @@ export const chartTheme = {
   width: 320,
   fontSize: 10,
   lineHeight: 12,
-  text: theme.text,
-  label: theme.muted,
-  surface: theme.surface,
-  grid: theme.border,
-  axis: "#C2C2C8",
-  track: theme.subtle,
+  // Getters: the base theme changes with the designer's tokens, and charts follow it.
+  get text() {
+    return theme.text;
+  },
+  get label() {
+    return theme.muted;
+  },
+  get surface() {
+    return theme.surface;
+  },
+  get grid() {
+    return theme.border;
+  },
+  get axis() {
+    return theme.borderStrong;
+  },
+  get track() {
+    return theme.subtle;
+  },
   /**
-   * Categorical hues in a fixed order chosen so neighbours stay apart for colour-blind readers.
-   * Four of them are below 3:1 contrast on white, so every chart also names its series in text.
+   * Categorical colours derived from the accent (`ThemeResolver`): the accent first, then hues
+   * stepped around the wheel so neighbours stay apart. Not all reach 3:1 contrast on white, so
+   * every chart also names its series in text.
    */
-  palette: ["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2", "#EC4647"],
+  get palette() {
+    return theme.chartPalette;
+  },
   /** Series past the palette share this neutral tone: hues are never cycled or generated. */
-  overflow: "#9A9AA5",
-} as const;
+  get overflow() {
+    return theme.borderStrong;
+  },
+};
 
 /** The colour of the series (or slice) at `index`. */
 export function seriesColor(index: number): string {

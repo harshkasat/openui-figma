@@ -1,0 +1,6 @@
+card = Card([header, status, tabs, prefsHeader, prefsBox, dangerHeader, dangerNote, dangerButtons])
+dangerHeader = InlineHeader("Danger zone", "These actions cannot be undone.")
+dangerNote = Callout("error", "Delete account", "Removes the boards, comments and libraries of " + $name + " for everyone.")
+dangerButtons = Buttons([deleteAccount, exportData])
+deleteAccount = Button("Delete account", @ToAssistant("Delete my account", {email: $email}), "primary", "destructive")
+exportData = Button("Export my data", @ToAssistant("Export my data", {email: $email}), "secondary")

@@ -8,11 +8,12 @@ import { CONTENT_CHILD_NAMES, unionOf } from "./unions";
 
 const { AutoLayout } = figma.widget;
 
-const looks = {
-  card: { fill: theme.surface, stroke: theme.border, padding: 16 },
-  sunk: { fill: theme.sunk, padding: 16 },
+/** A function, not a constant: the theme changes with the designer's tokens. */
+const looks = (): Record<string, Partial<AutoLayoutProps>> => ({
+  card: { fill: theme.surface, stroke: theme.border, padding: theme.pad, effect: theme.shadow },
+  sunk: { fill: theme.sunk, padding: theme.pad },
   clear: { padding: 0 },
-} as const;
+});
 
 export const Card = defineComponent({
   name: "Card",
@@ -25,7 +26,7 @@ export const Card = defineComponent({
     })
     .merge(FlexPropsSchema),
   component: ({ props, renderNode }) => (
-    <AutoLayout {...flexLayout(props)} {...(looks[props.variant ?? "card"] ?? looks.card)} cornerRadius={12}>
+    <AutoLayout {...flexLayout(props)} {...(looks()[props.variant ?? "card"] ?? looks().card)} cornerRadius={theme.radiusLarge}>
       {renderNode(props.children)}
     </AutoLayout>
   ),

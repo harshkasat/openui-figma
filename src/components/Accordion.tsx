@@ -1,9 +1,9 @@
 import { z } from "zod/v4";
 import { defineComponent } from "../core/ComponentRegistry";
-import { theme } from "./theme";
+import { space, theme } from "./theme";
 import { ContentChildUnion } from "./unions";
 
-const { AutoLayout, Text } = figma.widget;
+const { AutoLayout, Rectangle, Text } = figma.widget;
 
 export const AccordionItem = defineComponent({
   name: "AccordionItem",
@@ -27,23 +27,30 @@ export const Accordion = defineComponent({
           const isOpen = item.props.value === open;
           return (
             <AutoLayout key={item.props.value} direction="vertical" width="fill-parent">
+              {item === items[0] ? null : <Rectangle width="fill-parent" height={1} fill={theme.border} />}
               <AutoLayout
-                padding={12}
+                padding={{ horizontal: theme.pad - 4, vertical: space(11) }}
                 width="fill-parent"
                 verticalAlignItems="center"
                 fill={theme.surface}
                 hoverStyle={{ fill: theme.subtle }}
                 onClick={() => setOpen(isOpen ? "" : item.props.value)}
               >
-                <Text fontSize={14} fontWeight={600} fill={theme.text} width="fill-parent">
+                <Text fontSize={13} fontWeight={600} fill={theme.text} width="fill-parent">
                   {String(item.props.trigger ?? "")}
                 </Text>
-                <Text fontSize={12} fill={theme.muted}>
+                <Text fontSize={11} fill={theme.muted}>
                   {isOpen ? "▴" : "▾"}
                 </Text>
               </AutoLayout>
               {isOpen ? (
-                <AutoLayout direction="vertical" spacing={theme.gap} padding={12} width="fill-parent">
+                <AutoLayout
+                  direction="vertical"
+                  spacing={theme.gap}
+                  padding={{ horizontal: theme.pad - 4, bottom: theme.pad - 4, top: 2 }}
+                  fill={theme.surface}
+                  width="fill-parent"
+                >
                   {renderNode(item.props.content)}
                 </AutoLayout>
               ) : null}

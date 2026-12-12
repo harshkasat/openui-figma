@@ -1,5 +1,5 @@
-// Runs inside the hidden iframe (a real browser context): streams the response and posts each
-// completed line to the widget.
+// Runs inside the widget's iframe (a real browser context). Hidden, it streams the response and
+// posts each completed line to the widget. Visible, it is the Handoff window.
 import { LineBuffer } from "../stream/LineBuffer";
 import type { StreamRequest, UiToWidgetMessage, WidgetToUiMessage } from "../stream/protocol";
 
@@ -72,9 +72,35 @@ class StreamClient {
 const post = (message: UiToWidgetMessage) => parent.postMessage({ pluginMessage: message }, "*");
 const client = new StreamClient(post);
 
+/** The visible mode of this document: the program on screen, ready to copy (Handoff). */
+class HandoffView {
+  private readonly program = document.getElementById("program") as HTMLTextAreaElement;
+  private readonly copied = document.getElementById("copied") as HTMLElement;
+
+  constructor(post: (message: UiToWidgetMessage) => void) {
+    document.getElementById("copy")?.addEventListener("click", () => this.copy());
+    document.getElementById("done")?.addEventListener("click", () => post({ type: "close" }));
+  }
+
+  show(program: string): void {
+    this.program.value = program;
+    document.getElementById("handoff")?.classList.add("open");
+  }
+
+  /** Figma's iframe has no clipboard permission, so the selection is copied the old way. */
+  private copy(): void {
+    this.program.select();
+    const done = document.execCommand("copy");
+    this.copied.textContent = done ? "Copied to the clipboard." : "Press Cmd/Ctrl+C to copy the selection.";
+  }
+}
+
+const handoff = new HandoffView(post);
+
 window.onmessage = (event: MessageEvent) => {
   const message = event.data?.pluginMessage as WidgetToUiMessage | undefined;
   if (message?.type === "start") void client.run(message.request);
+  if (message?.type === "handoff") handoff.show(message.program);
 };
 
 post({ type: "ready" });
