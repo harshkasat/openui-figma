@@ -7,6 +7,26 @@ interactive Figma / FigJam widget, so the whole team sees and clicks the same AI
 file. A model (or the replay server) streams OpenUI Lang; the widget draws it line by line;
 buttons, forms, tabs and `$variables` work for everyone because all state is Figma synced state.
 
+## Watch it
+
+[![OpenUI for Figma: watch the 52-second film](docs/film-cover.jpg)](docs/openui-figma-promo.mp4)
+
+A 52-second film of the widget: [docs/openui-figma-promo.mp4](docs/openui-figma-promo.mp4).
+
+## Screenshots
+
+From the real Figma desktop app.
+
+| Insert on canvas | A live model answer |
+| --- | --- |
+| ![The widget beside the editable frame it inserted](docs/figma-insert-on-canvas.jpg) | ![A decision matrix the model built, after a typed follow-up](docs/figma-live-answer.jpg) |
+| The widget (left) and the real, editable auto-layout frame it placed on the canvas (right). | The model built this board from a prompt, then added a fourth vendor from a typed follow-up. |
+
+| The pricing demo on a FigJam board | Restyled from the toolbar |
+| --- | --- |
+| ![The pricing demo drawn by the widget](docs/figma-pricing-demo.jpg) | ![The same UI with a different accent, corners and font](docs/film-tokens.jpg) |
+| A switch and a slider reprice three plans with no model call. | The same UI after changing the accent, corners and font (frame from the film). |
+
 ## For designers
 
 - **It wears your design system.** Every component draws from five design tokens (accent,
